@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { createGameHubConnection } from "@/lib/realtime/gameHub";
 import { normalizeGameResponse, normalizeGameResponses } from "@/lib/api/games";
 import type { GameResponse } from "@/types/game";
@@ -13,6 +13,11 @@ type UseGameRealtimeOptions = {
   onPlayerJoined?: Handler;
   onMovePlayed?: Handler;
   onOpenGamesChanged?: OpenGamesHandler;
+  /**
+   * Called once the room or lobby has been rejoined after a dropped connection.
+   * Events sent during the gap are lost, so refetch the current state here.
+   */
+  onReconnected?: () => void;
 };
 
 export function useGameRealtime({
@@ -20,34 +25,80 @@ export function useGameRealtime({
   onPlayerJoined,
   onMovePlayed,
   onOpenGamesChanged,
+  onReconnected,
 }: UseGameRealtimeOptions) {
   const [isConnected, setIsConnected] = useState(false);
+  const shouldJoinLobby = !!onOpenGamesChanged;
+
+  // Effect events always see the latest handlers, so a handler that changes after
+  // every move does not tear down and rebuild the connection.
+  const handlePlayerJoined = useEffectEvent((game: GameResponse) => {
+    onPlayerJoined?.(normalizeGameResponse(game));
+  });
+
+  const handleMovePlayed = useEffectEvent((game: GameResponse) => {
+    onMovePlayed?.(normalizeGameResponse(game));
+  });
+
+  const handleOpenGamesChanged = useEffectEvent((games: GameResponse[]) => {
+    onOpenGamesChanged?.(normalizeGameResponses(games));
+  });
+
+  const handleReconnected = useEffectEvent(() => {
+    onReconnected?.();
+  });
 
   useEffect(() => {
-    if (!gameId && !onOpenGamesChanged) return;
+    if (!gameId && !shouldJoinLobby) return;
 
     const connection = createGameHubConnection();
     let isAlive = true;
     let didJoinRoom = false;
     let didJoinLobby = false;
 
-    if (onPlayerJoined) {
-      connection.on("PlayerJoined", (game: GameResponse) => {
-        onPlayerJoined(normalizeGameResponse(game));
-      });
+    connection.on("PlayerJoined", (game: GameResponse) => handlePlayerJoined(game));
+    connection.on("MovePlayed", (game: GameResponse) => handleMovePlayed(game));
+    connection.on("OpenGamesChanged", (games: GameResponse[]) =>
+      handleOpenGamesChanged(games)
+    );
+
+    // Group membership belongs to a connection id, so this must run again after
+    // every reconnect.
+    async function joinGroups() {
+      if (shouldJoinLobby) {
+        await connection.invoke("JoinLobby");
+        didJoinLobby = true;
+      }
+
+      if (gameId) {
+        await connection.invoke("JoinGameRoom", gameId);
+        didJoinRoom = true;
+      }
     }
 
-    if (onMovePlayed) {
-      connection.on("MovePlayed", (game: GameResponse) => {
-        onMovePlayed(normalizeGameResponse(game));
-      });
-    }
+    connection.onreconnecting(() => {
+      if (isAlive) setIsConnected(false);
+    });
 
-    if (onOpenGamesChanged) {
-      connection.on("OpenGamesChanged", (games: GameResponse[]) => {
-        onOpenGamesChanged(normalizeGameResponses(games));
-      });
-    }
+    connection.onreconnected(async () => {
+      if (!isAlive) return;
+
+      try {
+        await joinGroups();
+        if (!isAlive) return;
+
+        setIsConnected(true);
+        // Refetch only after rejoining, so no move can fall between the two.
+        handleReconnected();
+      } catch (err) {
+        // If the connection dropped again, the next reconnect retries the join.
+        if (isAlive) console.error("SignalR rejoin failed:", err);
+      }
+    });
+
+    connection.onclose(() => {
+      if (isAlive) setIsConnected(false);
+    });
 
     (async () => {
       try {
@@ -58,15 +109,7 @@ export function useGameRealtime({
           return;
         }
 
-        if (onOpenGamesChanged) {
-          await connection.invoke("JoinLobby");
-          didJoinLobby = true;
-        }
-
-        if (gameId) {
-          await connection.invoke("JoinGameRoom", gameId);
-          didJoinRoom = true;
-        }
+        await joinGroups();
 
         if (!isAlive) {
           await connection.stop();
@@ -100,7 +143,8 @@ export function useGameRealtime({
             await connection.invoke("LeaveGameRoom", gameId).catch(() => {});
           }
 
-          if (connection.state === "Connected") {
+          // A reconnecting connection keeps retrying until it is stopped.
+          if (connection.state === "Connected" || connection.state === "Reconnecting") {
             await connection.stop();
           }
         } catch (err) {
@@ -108,7 +152,7 @@ export function useGameRealtime({
         }
       })();
     };
-  }, [gameId, onPlayerJoined, onMovePlayed, onOpenGamesChanged]);
+  }, [gameId, shouldJoinLobby]);
 
   return { isConnected };
 }

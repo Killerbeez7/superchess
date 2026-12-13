@@ -40,8 +40,16 @@ export default function PlayPage() {
     null
   );
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  const handleReconnected = useCallback(() => {
+    getGames()
+      .then(setGames)
+      .catch((err) => console.error("Failed to refresh open games:", err));
+  }, []);
+
   const { isConnected: isRealtimeConnected } = useGameRealtime({
     onOpenGamesChanged: setGames,
+    onReconnected: handleReconnected,
   });
   const { prepareSounds, playSound } = useGameSounds();
 

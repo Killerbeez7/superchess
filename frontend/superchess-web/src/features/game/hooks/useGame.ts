@@ -8,6 +8,15 @@ type RefreshOptions = {
   silent?: boolean;
 };
 
+// A refetch can be overtaken by a realtime event. Keep whichever state is newer.
+function pickNewerGame(current: GameResponse | null, fetched: GameResponse) {
+  const isStale =
+    current?.id === fetched.id &&
+    Date.parse(fetched.updatedAtUtc) < Date.parse(current.updatedAtUtc);
+
+  return isStale ? current : fetched;
+}
+
 export function useGame(gameId: string | undefined) {
   const [game, setGame] = useState<GameResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -27,7 +36,7 @@ export function useGame(gameId: string | undefined) {
         setIsLoading(true);
       }
       const data = await getGame(gameId);
-      setGame(data);
+      setGame((current) => pickNewerGame(current, data));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load game.");
     } finally {

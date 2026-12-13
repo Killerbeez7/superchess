@@ -381,10 +381,15 @@ export default function GameDetailsPage() {
     [game, localPlayerColor, playSounds, setGame, setSelectedSquare]
   );
 
+  const handleReconnected = useCallback(() => {
+    void refresh({ silent: true });
+  }, [refresh]);
+
   const { isConnected } = useGameRealtime({
     gameId,
     onPlayerJoined: handlePlayerJoined,
     onMovePlayed: handleMovePlayed,
+    onReconnected: handleReconnected,
   });
 
   useEffect(() => {

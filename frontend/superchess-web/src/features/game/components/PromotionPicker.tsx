@@ -1,6 +1,9 @@
 "use client";
 
 import Image from "next/image";
+
+import { getPieceSrc } from "@/features/game/pieces/pieceSets";
+import { usePieceSet } from "@/features/game/pieces/usePieceSet";
 import type { PieceColor, PieceType, PromotionPiece } from "@/types/game";
 
 type PromotionPickerProps = {
@@ -20,16 +23,13 @@ const choices: Array<{
   { value: "n", label: "Knight", type: "knight" },
 ];
 
-function getPieceSrc(color: PieceColor, type: PieceType) {
-  const c = color === "white" ? "w" : "b";
-  return `/pieces/${type}-${c}.svg`;
-}
-
 export function PromotionPicker({
   color,
   onSelect,
   onCancel,
 }: PromotionPickerProps) {
+  const pieceSet = usePieceSet();
+
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4">
       <div className="rounded-2xl border border-app-border bg-panel p-3 shadow-2xl">
@@ -47,7 +47,7 @@ export function PromotionPicker({
             >
               <span className="relative h-10 w-10 transition group-hover:scale-105">
                 <Image
-                  src={getPieceSrc(color, choice.type)}
+                  src={getPieceSrc(pieceSet, { type: choice.type, color })}
                   alt=""
                   fill
                   sizes="40px"

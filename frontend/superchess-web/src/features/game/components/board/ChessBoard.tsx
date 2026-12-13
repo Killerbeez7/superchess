@@ -3,6 +3,8 @@
 import Image from "next/image";
 import type { BoardPiece, BoardPosition } from "@/utils/board/position";
 import { usePieceDrag } from "@/features/game/hooks/usePieceDrag";
+import { getPieceSrc } from "@/features/game/pieces/pieceSets";
+import { usePieceSet } from "@/features/game/pieces/usePieceSet";
 
 export type BoardPerspective = "white" | "black";
 
@@ -21,11 +23,6 @@ type ChessBoardProps = {
 };
 
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
-
-function getPieceSrc(piece: BoardPiece) {
-  const c = piece.color === "white" ? "w" : "b";
-  return `/pieces/${piece.type}-${c}.svg`;
-}
 
 function getSquareKey(row: number, col: number, perspective: BoardPerspective) {
   const boardCol = perspective === "white" ? col : 7 - col;
@@ -48,6 +45,7 @@ export function ChessBoard({
   onDragEnd,
 }: ChessBoardProps) {
   const isHero = variant === "hero";
+  const pieceSet = usePieceSet();
 
   const { boardRef, pointerHandlers, dragOverlay, draggingFrom, hoveredSquare } =
     usePieceDrag({
@@ -144,7 +142,7 @@ export function ChessBoard({
                     }`}
                   >
                     <Image
-                      src={getPieceSrc(piece)}
+                      src={getPieceSrc(pieceSet, piece)}
                       alt={`${piece.color} ${piece.type}`}
                       fill
                       sizes="(max-width: 768px) 10vw, 72px"
@@ -170,7 +168,7 @@ export function ChessBoard({
             }}
           >
             <Image
-              src={getPieceSrc(dragOverlay.piece)}
+              src={getPieceSrc(pieceSet, dragOverlay.piece)}
               alt=""
               fill
               sizes={`${Math.ceil(dragOverlay.size)}px`}

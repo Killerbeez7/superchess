@@ -128,6 +128,7 @@
 /* Boards. States are per board so every one keeps its contrast. */
 :root,
 [data-board="walnut"] {
+  --sc-board-texture: url("/boards/walnut.svg");
   --sc-board-light: oklch(0.845 0.045 82);
   --sc-board-dark: oklch(0.53 0.06 64);
   --sc-board-last-light: oklch(0.815 0.1 92);
@@ -137,6 +138,7 @@
 }
 
 [data-board="slate"] {
+  --sc-board-texture: url("/boards/slate.svg");
   --sc-board-light: oklch(0.86 0.014 235);
   --sc-board-dark: oklch(0.535 0.032 242);
   --sc-board-last-light: oklch(0.83 0.07 95);
@@ -146,6 +148,7 @@
 }
 
 [data-board="moss"] {
+  --sc-board-texture: url("/boards/moss.svg");
   --sc-board-light: oklch(0.875 0.033 108);
   --sc-board-dark: oklch(0.53 0.055 138);
   --sc-board-last-light: oklch(0.84 0.1 98);

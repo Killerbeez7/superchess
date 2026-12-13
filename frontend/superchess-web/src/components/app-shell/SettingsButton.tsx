@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FaGear } from "react-icons/fa6";
 
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { PieceSetPicker } from "@/features/game/pieces/PieceSetPicker";
 
 type SettingsButtonProps = {
   onOpen?: () => void;
@@ -63,6 +64,8 @@ export function SettingsButton({ onOpen, variant = "row" }: SettingsButtonProps)
               : "mt-1 rounded-xl border border-app-border bg-panel p-2 shadow-xl"
           }
         >
+          <PieceSetPicker />
+
           {isAuthenticated ? (
             <button
               type="button"

@@ -1,6 +1,6 @@
 # SuperChess design system
 
-Phase 2 of the redesign. Tokens live in `frontend/superchess-web/src/app/tokens.css`. No screen uses them yet; that happens in Phase 4.
+Tokens live in `frontend/superchess-web/src/app/tokens.css`. Artwork was added in Phase 3. Screens move over to the system in Phase 4.
 
 Live preview, private to the owner: https://claude.ai/artifact/KVb3aRzHHRF29trCjqSonL
 
@@ -190,6 +190,22 @@ Every control has default, hover, pressed, focused, disabled and busy states. Fo
 | **Status line** | Besley heading plus one line of explanation. Announced to screen readers |
 | **Eval bar** | 12px wide beside the board, ink for Black and cream for White, moving by `transform: scaleY` over 400ms. **Specified but not built:** the app has no engine evaluation to show |
 | **Empty state** | One drawing, one sentence, one action |
+
+## Artwork
+
+Every drawing comes from one script, `frontend/superchess-web/scripts/build-art.mjs`, so a changed shape updates the pieces, illustrations and icons together. Run `node scripts/build-art.mjs` after an edit.
+
+| Asset | Where | Notes |
+|---|---|---|
+| **Club pieces** (default) | `public/pieces/club/` | Slab feet and turned collars that echo Besley's letters. White has a dark outline. Black has a thin ivory rim, so it stays readable on dark squares. 12 files, 0.7 to 1.8 KB each. Checked at 24, 32, 48, 64 and 96px on all three boards |
+| **Classic pieces** | `public/pieces/classic/` | The original set, by Uray M. János, CC BY-SA. The credit is shown beside the option and must stay |
+| **Logo** | `public/brand/logo-mark.svg` | A knight whose neck draws an S. Uses the current text colour |
+| **App icons** | `src/app/icon.svg`, `apple-icon.png`, `favicon.ico` | The logo on green |
+| **Board textures** | `public/boards/` | Walnut grain, slate, brushed moss. Transparent overlays through `--sc-board-texture`, drawn at `background-size: 50%` |
+| **Empty states** | `public/art/` | `no-games`, `no-rooms`, `not-found`, `offline`. Work on both themes |
+| **Backdrop** | `public/art/backdrop.svg` | A board receding into the distance. Use it as a CSS mask, so it takes a theme colour |
+
+Pieces need a board-coloured background. On near-black, the white queen's crown points disappear, so the promotion picker and any piece preview sit on `--sc-board-light` or `--sc-board-dark`.
 
 ## How to use it
 

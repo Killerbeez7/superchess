@@ -50,7 +50,9 @@ Decisions:
 
 ## Brand Commitments
 
-The name SuperChess. The owner has given full permission to redesign everything else, including colour, logo, type and artwork.
+The name SuperChess.
+
+The original look: warm charcoal, green and a walnut board, matte rather than shiny. The owner chose to keep it, with only a slight colour adjustment, after seeing three bolder alternatives (December 2026). Type, spacing, structure, motion, logo, pieces and artwork are open.
 
 ## Evidence on Hand
 

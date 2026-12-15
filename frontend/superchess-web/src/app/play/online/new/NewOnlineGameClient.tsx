@@ -3,14 +3,14 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
+import { Button } from "@/components/ui/Button";
 import type { AuthResponse } from "@/features/auth/api/auth";
 import { AuthModal } from "@/features/auth/components/AuthModal";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { GameSearchingOverlay } from "@/features/game/components/GameSearchingOverlay";
-import { NewGameBoardPreview } from "@/features/game/components/setup/NewGameBoardPreview";
-import { NewGameSetupPanel } from "@/features/game/components/setup/NewGameSetupPanel";
-import { NewOnlineGameShell } from "@/features/game/components/setup/NewOnlineGameShell";
+import { GameModePicker } from "@/features/game/components/setup/GameModePicker";
+import { PlayLayout, SetupPanelBody } from "@/features/game/components/setup/PlayLayout";
 import {
+  TimeControlPicker,
   findTimeControlFromGameSettings,
   findTimeControlFromSetupParams,
   hasTimeControlSetupParams,
@@ -20,6 +20,7 @@ import { toCreateGameRequest } from "@/features/game/setupPreferences";
 import { useGameSounds } from "@/features/game/sounds/GameSoundProvider";
 import { JOIN_PRELOAD_SOUNDS } from "@/features/game/sounds/gameSounds";
 import { createGame, matchmakeGame } from "@/lib/api/games";
+import { friendlyError } from "@/lib/friendlyError";
 import { markGameMatchmakingSearch, saveGameSession } from "@/lib/storage/gameSession";
 
 type PendingCreateAction = "start" | "friend";
@@ -52,6 +53,8 @@ export function NewOnlineGameClient() {
   const [activeCreateAction, setActiveCreateAction] =
     useState<PendingCreateAction | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  // "Play a friend" from home leads with the private room.
+  const friendFirst = searchParams.get("action") === "createInviteRoom";
 
   const prepareGameAudio = useCallback(() => {
     void prepareSounds(JOIN_PRELOAD_SOUNDS);
@@ -94,7 +97,7 @@ export function NewOnlineGameClient() {
 
         router.push(`/game/${result.game.id}`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to create game.");
+        setError(friendlyError(err, "The game couldn’t be created. Try again in a moment."));
       } finally {
         setActiveCreateAction(null);
         setIsCreating(false);
@@ -133,44 +136,59 @@ export function NewOnlineGameClient() {
     [createRoomForSession, pendingAction]
   );
 
+  const findButton = (
+    <Button
+      key="find"
+      variant={friendFirst ? "secondary" : "primary"}
+      onClick={() => void beginCreateFlow("start")}
+      disabled={!isReady || isCreating}
+    >
+      {activeCreateAction === "start" ? "Finding an opponent" : "Find an opponent"}
+    </Button>
+  );
+  const friendButton = (
+    <Button
+      key="friend"
+      variant={friendFirst ? "primary" : "secondary"}
+      onClick={() => void beginCreateFlow("friend")}
+      disabled={!isReady || isCreating}
+    >
+      {activeCreateAction === "friend" ? "Creating room" : "Create a room for a friend"}
+    </Button>
+  );
+
   return (
-    <NewOnlineGameShell
-      board={
-        <NewGameBoardPreview
-          playerName={user?.displayName}
-          timeControl={currentTimeControl}
-          boardOverlay={
-            <GameSearchingOverlay
-              isOpen={activeCreateAction === "start"}
-              title="Finding opponent"
-              subtitle={`${currentTimeControl.label} · Classical · Casual`}
-            />
+    <>
+      <PlayLayout
+        playerName={user?.displayName}
+        opponentName={friendFirst ? "Your friend" : "Opponent"}
+        clockMs={currentTimeControl.minutes * 60_000}
+      >
+        <SetupPanelBody
+          tab="/play/online/new"
+          title={friendFirst ? "Play a friend" : "New game"}
+          intro={
+            friendFirst
+              ? "Pick a time control, then send the link to your friend."
+              : `${currentTimeControl.label}, casual. We’ll pair you with someone who wants the same.`
           }
-        />
-      }
-      panel={
-        <NewGameSetupPanel
-          playerName={user?.displayName}
-          isIdentityReady={isReady}
-          selectedTimeControl={currentTimeControl}
-          isCreating={isCreating}
           error={error}
-          onTimeControlChange={setSelectedTimeControl}
-          onStartGame={() => beginCreateFlow("start")}
-          onCreateInviteRoom={() => beginCreateFlow("friend")}
-        />
-      }
-      overlays={
-        <AuthModal
-          isOpen={isAuthModalOpen}
-          onClose={() => {
-            setIsAuthModalOpen(false);
-            setPendingAction(null);
-          }}
-          onAuthenticated={handleAuthenticated}
-          reason="Sign in to create a SuperChess room."
-        />
-      }
-    />
+          footer={<div className="grid gap-2">{friendFirst ? [friendButton, findButton] : [findButton, friendButton]}</div>}
+        >
+          <TimeControlPicker selectedId={currentTimeControl.id} onChange={setSelectedTimeControl} />
+          <GameModePicker />
+        </SetupPanelBody>
+      </PlayLayout>
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => {
+          setIsAuthModalOpen(false);
+          setPendingAction(null);
+        }}
+        onAuthenticated={handleAuthenticated}
+        reason="Sign in to play online."
+      />
+    </>
   );
 }

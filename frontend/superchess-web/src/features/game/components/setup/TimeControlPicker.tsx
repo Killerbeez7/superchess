@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import clsx from "clsx";
 import { FaBolt, FaRocket, FaStopwatch } from "react-icons/fa6";
+import { ChoiceGroup } from "@/components/ui/fields";
 import type { UserGameSettings } from "@/features/auth/api/auth";
 
 export type TimeControlCategory = "bullet" | "blitz" | "rapid";
@@ -29,8 +29,8 @@ export const TIME_CONTROL_GROUPS: TimeControlGroup[] = [
     icon: <FaRocket />,
     options: [
       { id: "1+0", label: "1 min", minutes: 1, incrementSeconds: 0, category: "bullet" },
-      { id: "1+1", label: "1 | 1", minutes: 1, incrementSeconds: 1, category: "bullet" },
-      { id: "2+1", label: "2 | 1", minutes: 2, incrementSeconds: 1, category: "bullet" },
+      { id: "1+1", label: "1+1", minutes: 1, incrementSeconds: 1, category: "bullet" },
+      { id: "2+1", label: "2+1", minutes: 2, incrementSeconds: 1, category: "bullet" },
     ],
   },
   {
@@ -39,7 +39,7 @@ export const TIME_CONTROL_GROUPS: TimeControlGroup[] = [
     icon: <FaBolt />,
     options: [
       { id: "3+0", label: "3 min", minutes: 3, incrementSeconds: 0, category: "blitz" },
-      { id: "3+2", label: "3 | 2", minutes: 3, incrementSeconds: 2, category: "blitz" },
+      { id: "3+2", label: "3+2", minutes: 3, incrementSeconds: 2, category: "blitz" },
       { id: "5+0", label: "5 min", minutes: 5, incrementSeconds: 0, category: "blitz" },
     ],
   },
@@ -57,7 +57,7 @@ export const TIME_CONTROL_GROUPS: TimeControlGroup[] = [
       },
       {
         id: "15+10",
-        label: "15 | 10",
+        label: "15+10",
         minutes: 15,
         incrementSeconds: 10,
         category: "rapid",
@@ -162,38 +162,19 @@ type TimeControlPickerProps = {
   onChange: (timeControl: TimeControl) => void;
 };
 
+/** Every time control in view, grouped, as radio buttons. */
 export function TimeControlPicker({ selectedId, onChange }: TimeControlPickerProps) {
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-5">
       {TIME_CONTROL_GROUPS.map((group) => (
-        <section key={group.id} className="grid gap-2">
-          <h3 className="flex items-center gap-2 px-1 text-xs font-bold uppercase tracking-[0.16em] text-text-muted">
-            <span className="text-[13px]">{group.icon}</span>
-            {group.label}
-          </h3>
-
-          <div className="grid grid-cols-3 gap-2">
-            {group.options.map((timeControl) => {
-              const isSelected = timeControl.id === selectedId;
-
-              return (
-                <button
-                  key={timeControl.id}
-                  type="button"
-                  onClick={() => onChange(timeControl)}
-                  className={clsx(
-                    "h-10 rounded-lg border px-2 text-sm font-bold transition",
-                    isSelected
-                      ? "border-accent bg-accent text-text-inverse"
-                      : "border-border-light bg-bg-muted text-text-primary hover:border-accent-soft hover:bg-card-hover"
-                  )}
-                >
-                  {timeControl.label}
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <ChoiceGroup
+          key={group.id}
+          legend={group.label}
+          columns={3}
+          value={group.options.some((option) => option.id === selectedId) ? selectedId : ""}
+          onChange={(id) => onChange(findTimeControl(id))}
+          choices={group.options.map((option) => ({ value: option.id, label: option.label }))}
+        />
       ))}
     </div>
   );

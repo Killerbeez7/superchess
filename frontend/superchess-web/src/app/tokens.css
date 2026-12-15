@@ -1,0 +1,264 @@
+/*
+ * SuperChess design tokens. Reference: DESIGN_SYSTEM.md at the repository root.
+ *
+ * Dark is the default theme. Set data-theme="light" on <html> for light, and
+ * data-board="slate" or data-board="moss" for the other boards (walnut is default).
+ * Additive: the older variables in globals.css stay until Phase 4 moves screens over.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces. Depth comes from lightness, never from glow or gradient. */
+  --sc-canvas: oklch(0.296 0.009 68);
+  --sc-surface: oklch(0.252 0.008 74);
+  --sc-well: oklch(0.218 0.007 78);
+  --sc-raised: oklch(0.352 0.011 68);
+  --sc-raised-hover: oklch(0.392 0.012 68);
+  --sc-scrim: oklch(0.12 0.006 70 / 0.66);
+
+  /* Lines. Decorative lines separate; control lines must be seen. */
+  --sc-line: oklch(0.375 0.01 70);
+  --sc-line-control: oklch(0.6 0.014 72);
+
+  /* Ink */
+  --sc-ink: oklch(0.955 0.008 85);
+  --sc-ink-muted: oklch(0.79 0.012 80);
+  --sc-ink-faint: oklch(0.68 0.013 78);
+
+  /* Green: things you can do. */
+  --sc-green: oklch(0.69 0.122 132);
+  --sc-green-hover: oklch(0.735 0.122 132);
+  --sc-green-press: oklch(0.645 0.116 132);
+  --sc-green-soft: oklch(0.325 0.038 132);
+  --sc-green-ink: oklch(0.76 0.115 132);
+  --sc-on-green: oklch(0.2 0.02 132);
+
+  /* Brass: where the game is. Current move, running clock, winner. */
+  --sc-brass: oklch(0.79 0.085 82);
+  --sc-brass-soft: oklch(0.35 0.034 80);
+  --sc-on-brass: oklch(0.22 0.02 80);
+
+  /* Status */
+  --sc-danger: oklch(0.54 0.165 28);
+  --sc-danger-soft: oklch(0.31 0.062 28);
+  --sc-danger-ink: oklch(0.78 0.1 28);
+  --sc-on-danger: oklch(0.985 0.006 60);
+  --sc-warning: oklch(0.73 0.15 50);
+  --sc-on-warning: oklch(0.2 0.03 50);
+  --sc-focus: oklch(0.87 0.085 82);
+
+  /* Shadows exist only on things that float above the page. */
+  --sc-shadow-popover: 0 8px 24px -6px oklch(0.1 0.005 70 / 0.55);
+  --sc-shadow-dialog: 0 24px 56px -16px oklch(0.08 0.005 70 / 0.7);
+}
+
+:root {
+  /* Type */
+  --sc-font-display: var(--font-besley, "Besley"), Rockwell, "Rockwell Nova", Georgia, serif;
+  --sc-font-text: var(--font-hanken, "Hanken Grotesk"), "Segoe UI", system-ui, sans-serif;
+
+  /* Layout */
+  --sc-nav: 14rem;
+  --sc-panel: 23.75rem;
+  --sc-gutter: 1rem;
+
+  /* Motion */
+  --sc-press: 120ms;
+  --sc-hover: 150ms;
+  --sc-piece: 180ms;
+  --sc-capture: 140ms;
+  --sc-capture-scale: 0.82;
+  --sc-check: 420ms;
+  --sc-check-delay: 120ms;
+  --sc-hint: 110ms;
+  --sc-hint-step: 10ms;
+  --sc-enter: 200ms;
+  --sc-exit: 140ms;
+  --sc-dialog: 240ms;
+  --sc-toast: 400ms;
+  --sc-result: 600ms;
+  --sc-shift: 8px;
+  --sc-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --sc-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --sc-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Spring, duration 0.3 bounce 0.15: a dragged piece returning to its square. */
+  --sc-spring-return: linear(0, 0.052, 0.169, 0.312, 0.454, 0.583, 0.693, 0.782, 0.851, 0.903, 0.94, 0.966, 0.983, 0.995, 1.001, 1.005, 1.006, 1.006, 1.006, 1.005, 1);
+  --sc-spring-return-time: 340ms;
+  /* Spring, duration 0.36 bounce 0: phone sheet, settles without overshoot. */
+  --sc-spring-sheet: linear(0, 0.057, 0.18, 0.32, 0.454, 0.572, 0.67, 0.749, 0.811, 0.859, 0.896, 0.924, 0.944, 0.959, 0.97, 0.979, 0.985, 0.989, 0.992, 0.994, 1);
+  --sc-spring-sheet-time: 440ms;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --sc-gutter: 1.5rem;
+  }
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --sc-canvas: oklch(0.915 0.009 80);
+  --sc-surface: oklch(0.968 0.005 80);
+  --sc-well: oklch(0.885 0.011 80);
+  --sc-raised: oklch(0.855 0.013 80);
+  --sc-raised-hover: oklch(0.82 0.015 80);
+  --sc-scrim: oklch(0.2 0.008 70 / 0.5);
+  --sc-line: oklch(0.84 0.012 80);
+  --sc-line-control: oklch(0.58 0.018 75);
+  --sc-ink: oklch(0.235 0.01 70);
+  --sc-ink-muted: oklch(0.42 0.014 72);
+  --sc-ink-faint: oklch(0.475 0.014 72);
+  --sc-green: oklch(0.69 0.125 132);
+  --sc-green-hover: oklch(0.65 0.125 132);
+  --sc-green-press: oklch(0.62 0.12 132);
+  --sc-green-soft: oklch(0.9 0.05 132);
+  --sc-green-ink: oklch(0.43 0.095 134);
+  --sc-brass: oklch(0.77 0.1 82);
+  --sc-brass-soft: oklch(0.9 0.045 84);
+  --sc-danger-soft: oklch(0.91 0.035 28);
+  --sc-danger-ink: oklch(0.45 0.15 28);
+  --sc-focus: oklch(0.42 0.095 134);
+  --sc-shadow-popover: 0 8px 24px -8px oklch(0.3 0.02 70 / 0.28);
+  --sc-shadow-dialog: 0 24px 56px -20px oklch(0.25 0.02 70 / 0.38);
+}
+
+/* Boards. States are per board so every one keeps its contrast. */
+:root,
+[data-board="walnut"] {
+  --sc-board-texture: url("/boards/walnut.svg");
+  --sc-board-light: oklch(0.845 0.045 82);
+  --sc-board-dark: oklch(0.53 0.06 64);
+  --sc-board-last-light: oklch(0.815 0.1 92);
+  --sc-board-last-dark: oklch(0.645 0.098 86);
+  --sc-board-on-light: oklch(0.4 0.05 62);
+  --sc-board-on-dark: oklch(0.965 0.02 82);
+}
+
+[data-board="slate"] {
+  --sc-board-texture: url("/boards/slate.svg");
+  --sc-board-light: oklch(0.86 0.014 235);
+  --sc-board-dark: oklch(0.535 0.032 242);
+  --sc-board-last-light: oklch(0.83 0.07 95);
+  --sc-board-last-dark: oklch(0.65 0.07 100);
+  --sc-board-on-light: oklch(0.4 0.035 242);
+  --sc-board-on-dark: oklch(0.965 0.01 235);
+}
+
+[data-board="moss"] {
+  --sc-board-texture: url("/boards/moss.svg");
+  --sc-board-light: oklch(0.875 0.033 108);
+  --sc-board-dark: oklch(0.53 0.055 138);
+  --sc-board-last-light: oklch(0.84 0.1 98);
+  --sc-board-last-dark: oklch(0.655 0.1 108);
+  --sc-board-on-light: oklch(0.4 0.05 138);
+  --sc-board-on-dark: oklch(0.965 0.02 108);
+}
+
+:root {
+  --sc-board-selected: oklch(0.83 0.125 86);
+  --sc-board-hint: oklch(0.21 0.02 70);
+  /* The colours of the Club pieces, for chips that stand for a side. */
+  --sc-side-white: oklch(0.95 0.015 85);
+  --sc-side-black: oklch(0.25 0.015 60);
+  /* Check is a red square with a light inner ring: red alone disappears on dark squares. */
+  --sc-board-check: oklch(0.54 0.175 28);
+  --sc-board-check-ring: oklch(0.97 0.012 60);
+}
+
+/* Reduced motion: nothing travels. Short fades stay, so changes are still noticed. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sc-piece: 0ms;
+    --sc-capture-scale: 1;
+    --sc-check: 0ms;
+    --sc-check-delay: 0ms;
+    --sc-hint: 0ms;
+    --sc-hint-step: 0ms;
+    --sc-shift: 0px;
+    --sc-dialog: 120ms;
+    --sc-enter: 120ms;
+    --sc-exit: 100ms;
+    --sc-toast: 120ms;
+    --sc-result: 120ms;
+    --sc-spring-return-time: 0ms;
+    --sc-spring-sheet-time: 0ms;
+  }
+}
+
+/* Tailwind utilities: bg-surface, bg-well, text-ink-muted, rounded-control, text-heading ... */
+@theme inline {
+  --color-canvas: var(--sc-canvas);
+  --color-surface: var(--sc-surface);
+  --color-well: var(--sc-well);
+  --color-raised: var(--sc-raised);
+  --color-raised-hover: var(--sc-raised-hover);
+  --color-scrim: var(--sc-scrim);
+  --color-line: var(--sc-line);
+  --color-line-control: var(--sc-line-control);
+  --color-ink: var(--sc-ink);
+  --color-ink-muted: var(--sc-ink-muted);
+  --color-ink-faint: var(--sc-ink-faint);
+  --color-green: var(--sc-green);
+  --color-green-hover: var(--sc-green-hover);
+  --color-green-press: var(--sc-green-press);
+  --color-green-soft: var(--sc-green-soft);
+  --color-green-ink: var(--sc-green-ink);
+  --color-on-green: var(--sc-on-green);
+  --color-brass: var(--sc-brass);
+  --color-brass-soft: var(--sc-brass-soft);
+  --color-on-brass: var(--sc-on-brass);
+  --color-danger: var(--sc-danger);
+  --color-danger-soft: var(--sc-danger-soft);
+  --color-danger-ink: var(--sc-danger-ink);
+  --color-on-danger: var(--sc-on-danger);
+  --color-warning: var(--sc-warning);
+  --color-on-warning: var(--sc-on-warning);
+  --color-focus: var(--sc-focus);
+  --color-side-white: var(--sc-side-white);
+  --color-side-black: var(--sc-side-black);
+
+  --font-display: var(--sc-font-display);
+  --font-text: var(--sc-font-text);
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.125rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75rem;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.75rem;
+  --text-heading: 1.75rem;
+  --text-heading--line-height: 2.125rem;
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.625rem;
+  --text-hero: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+  --text-hero--line-height: 1.06;
+  --text-clock: 1.75rem;
+  --text-clock--line-height: 2rem;
+
+  --radius-board: 0.25rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius-dialog: 1rem;
+
+  --shadow-popover: var(--sc-shadow-popover);
+  --shadow-dialog: var(--sc-shadow-dialog);
+
+  --ease-enter: var(--sc-ease-out);
+  --ease-move: var(--sc-ease-in-out);
+  --ease-drawer: var(--sc-ease-drawer);
+
+  --z-index-hint: 1;
+  --z-index-piece: 2;
+  --z-index-drag: 10;
+  --z-index-nav: 30;
+  --z-index-popover: 40;
+  --z-index-dialog: 50;
+  --z-index-toast: 60;
+}

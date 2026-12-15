@@ -1,185 +1,321 @@
 "use client";
 
-import Image from "next/image";
-import type { BoardPiece, BoardPosition } from "@/utils/board/position";
+import { memo, useCallback, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+
+import { getPieceSrc } from "@/features/game/pieces/pieceSets";
 import { usePieceDrag } from "@/features/game/hooks/usePieceDrag";
+import { usePreferences } from "@/features/preferences/usePreferences";
+import type { BoardPiece, BoardPosition } from "@/utils/board/position";
+
+import {
+  initialPieces,
+  positionKey,
+  reconcilePieces,
+  type BoardPieces,
+} from "./reconcilePieces";
 
 export type BoardPerspective = "white" | "black";
 
 type ChessBoardProps = {
-  variant?: "hero" | "app";
   position?: BoardPosition;
   perspective?: BoardPerspective;
   interactive?: boolean;
   selectedSquare?: string | null;
+  /** The selected piece can't move right now: mark it quietly, show no hints. */
+  selectionMuted?: boolean;
   candidateSquares?: string[];
   lastMoveFrom?: string | null;
   lastMoveTo?: string | null;
+  checkedSquare?: string | null;
+  matedSquare?: string | null;
+  /** A move waiting on the promotion choice: the pawn is shown on its new square. */
+  pendingMove?: { from: string; to: string } | null;
+  label?: string;
+  ambient?: boolean;
+  canDrag?: (square: string, piece: BoardPiece) => boolean;
   onSquareTap?: (square: string) => void;
   onPiecePress?: (square: string, piece: BoardPiece) => boolean | void;
   onDragEnd?: (from: string, releasedOn: string | null) => void;
+  onFlip?: () => void;
+  children?: ReactNode;
 };
 
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
+const EMPTY: string[] = [];
 
-function getPieceSrc(piece: BoardPiece) {
-  const c = piece.color === "white" ? "w" : "b";
-  return `/pieces/${piece.type}-${c}.svg`;
+function visualCoords(square: string, perspective: BoardPerspective) {
+  const col = FILES.indexOf(square[0] as (typeof FILES)[number]);
+  const row = 8 - Number(square[1]);
+  return perspective === "white" ? { x: col, y: row } : { x: 7 - col, y: 7 - row };
 }
 
-function getSquareKey(row: number, col: number, perspective: BoardPerspective) {
-  const boardCol = perspective === "white" ? col : 7 - col;
-  const boardRow = perspective === "white" ? row : 7 - row;
-
-  return `${FILES[boardCol]}${8 - boardRow}`;
+function squareAt(x: number, y: number, perspective: BoardPerspective) {
+  const col = perspective === "white" ? x : 7 - x;
+  const row = perspective === "white" ? y : 7 - y;
+  return `${FILES[col]}${8 - row}`;
 }
 
-export function ChessBoard({
-  variant = "app",
-  perspective = "white",
+function describe(piece: BoardPiece | undefined) {
+  return piece ? `${piece.color} ${piece.type}` : "empty";
+}
+
+function ChessBoardImpl({
   position,
+  perspective = "white",
   interactive = false,
   selectedSquare = null,
-  candidateSquares = [],
+  selectionMuted = false,
+  candidateSquares = EMPTY,
   lastMoveFrom = null,
   lastMoveTo = null,
+  checkedSquare = null,
+  matedSquare = null,
+  pendingMove = null,
+  label = "Chessboard",
+  ambient = false,
+  canDrag,
   onSquareTap,
   onPiecePress,
   onDragEnd,
+  onFlip,
+  children,
 }: ChessBoardProps) {
-  const isHero = variant === "hero";
+  const preferences = usePreferences();
 
-  const { boardRef, pointerHandlers, dragOverlay, draggingFrom, hoveredSquare } =
-    usePieceDrag({
-      enabled: interactive && (!!onSquareTap || !!onPiecePress || !!onDragEnd),
-      perspective,
-      position,
-      onPiecePress,
-      onTap: (square) => onSquareTap?.(square),
-      onDragEnd,
+  const shown = useMemo(() => {
+    const base = position ?? {};
+    if (!pendingMove || !base[pendingMove.from]) return base;
+    const next = { ...base };
+    next[pendingMove.to] = next[pendingMove.from];
+    delete next[pendingMove.from];
+    return next;
+  }, [position, pendingMove]);
+
+  // Piece identities survive position changes so moves can slide.
+  const key = positionKey(shown);
+  const [state, setState] = useState(() => ({ key, board: initialPieces(shown) }));
+  const [instantSquare, setInstantSquare] = useState<string | null>(null);
+  if (state.key !== key) {
+    setState({ key, board: reconcilePieces(state.board, shown, instantSquare) });
+    setInstantSquare(null);
+  }
+  const board: BoardPieces = state.board;
+
+  const removeCaptured = useCallback((id: string) => {
+    setState((current) => ({
+      ...current,
+      board: { ...current.board, captured: current.board.captured.filter((p) => p.id !== id) },
+    }));
+  }, []);
+
+  const candidates = selectionMuted ? EMPTY : candidateSquares;
+  const isLegalDrop = useCallback(
+    (from: string, to: string) => from === selectedSquare && candidates.includes(to),
+    [candidates, selectedSquare]
+  );
+
+  const isInteractive = interactive && (!!onSquareTap || !!onPiecePress || !!onDragEnd);
+  const { boardRef, pointerHandlers, draggingFrom, hoveredSquare } = usePieceDrag({
+    enabled: isInteractive,
+    perspective,
+    position: shown,
+    canDrag,
+    isLegalDrop,
+    onPiecePress,
+    onTap: (square) => onSquareTap?.(square),
+    onDragEnd,
+    onDrop: setInstantSquare,
+  });
+
+  // Keyboard: arrows move a cursor, Enter or Space acts like a tap.
+  const [cursor, setCursor] = useState<string | null>(null);
+  const homeSquare = perspective === "white" ? "e2" : "e7";
+  const focusSquare = cursor ?? homeSquare;
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const target = (event.target as HTMLElement).closest<HTMLElement>("[data-square]");
+    const square = target?.dataset.square;
+    if (!square) return;
+
+    const { x, y } = visualCoords(square, perspective);
+    const moves: Record<string, [number, number]> = {
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+    };
+
+    if (moves[event.key]) {
+      event.preventDefault();
+      const [dx, dy] = moves[event.key];
+      const next = squareAt(Math.min(7, Math.max(0, x + dx)), Math.min(7, Math.max(0, y + dy)), perspective);
+      setCursor(next);
+      boardRef.current?.querySelector<HTMLElement>(`[data-square="${next}"][role="gridcell"]`)?.focus();
+      return;
+    }
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      // Moves made by keyboard appear at once: no slide to wait for.
+      if (selectedSquare && candidates.includes(square)) setInstantSquare(square);
+      onSquareTap?.(square);
+      return;
+    }
+
+    if (event.key === "Escape" && selectedSquare) {
+      event.preventDefault();
+      onSquareTap?.(selectedSquare);
+      return;
+    }
+
+    if ((event.key === "f" || event.key === "F") && onFlip) {
+      event.preventDefault();
+      onFlip();
+    }
+  };
+
+  const hintOrder = useMemo(() => {
+    if (!selectedSquare || !preferences.moveHints) return new Map<string, number>();
+    const from = visualCoords(selectedSquare, perspective);
+    const sorted = [...candidates].sort((a, b) => {
+      const pa = visualCoords(a, perspective);
+      const pb = visualCoords(b, perspective);
+      return Math.hypot(pa.x - from.x, pa.y - from.y) - Math.hypot(pb.x - from.x, pb.y - from.y);
     });
+    return new Map(sorted.map((square, index) => [square, index]));
+  }, [candidates, perspective, preferences.moveHints, selectedSquare]);
+  const hintStep = Math.min(10, 80 / Math.max(1, hintOrder.size));
+
+  const rows = [];
+  for (let y = 0; y < 8; y++) {
+    const cells = [];
+    for (let x = 0; x < 8; x++) {
+      const square = squareAt(x, y, perspective);
+      const piece = shown[square];
+      const isDark = (x + y) % 2 === 1;
+      const hint = hintOrder.get(square);
+      const isSelected = square === selectedSquare;
+      const description = [
+        square,
+        describe(piece),
+        isSelected ? "selected" : null,
+        hint !== undefined ? (piece ? "can capture" : "can move here") : null,
+        square === checkedSquare ? "in check" : null,
+      ]
+        .filter(Boolean)
+        .join(", ");
+
+      cells.push(
+        <div
+          key={square}
+          data-square={square}
+          role={isInteractive ? "gridcell" : undefined}
+          aria-label={isInteractive ? description : undefined}
+          tabIndex={isInteractive ? (square === focusSquare ? 0 : -1) : undefined}
+          onFocus={isInteractive ? () => setCursor(square) : undefined}
+          className="sc-sq"
+          data-dark={isDark || undefined}
+          data-grab={(piece && isInteractive && (canDrag?.(square, piece) ?? true)) || undefined}
+          data-last={square === lastMoveFrom || square === lastMoveTo || undefined}
+          data-selected={isSelected ? (selectionMuted ? "muted" : "true") : undefined}
+          data-check={square === checkedSquare || undefined}
+          data-target={square === hoveredSquare || undefined}
+          style={{ ["--tx" as string]: x % 4, ["--ty" as string]: y % 4 }}
+        >
+          {preferences.coordinates && x === 0 ? (
+            <span className="sc-coord" data-kind="rank" aria-hidden>
+              {square[1]}
+            </span>
+          ) : null}
+          {preferences.coordinates && y === 7 ? (
+            <span className="sc-coord" data-kind="file" aria-hidden>
+              {square[0]}
+            </span>
+          ) : null}
+          {hint !== undefined ? (
+            <span
+              className="sc-hint"
+              data-capture={piece ? "" : undefined}
+              style={{ ["--delay" as string]: `${Math.round(hint * hintStep)}ms` }}
+            />
+          ) : null}
+        </div>
+      );
+    }
+    rows.push(
+      <div key={y} role={isInteractive ? "row" : undefined} className="sc-row">
+        {cells}
+      </div>
+    );
+  }
+
+  const renderPiece = (
+    piece: { id: string; type: BoardPiece["type"]; color: BoardPiece["color"]; square: string },
+    extra: Record<string, string | undefined>
+  ) => {
+    const { x, y } = visualCoords(piece.square, perspective);
+    return (
+      <div
+        key={piece.id}
+        className="sc-piece"
+        data-square={piece.square}
+        style={{ ["--x" as string]: x, ["--y" as string]: y }}
+        {...extra}
+      >
+        <div className="sc-art">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small local SVGs, nothing to optimise */}
+          <img src={getPieceSrc(preferences.pieces, piece)} alt="" draggable={false} />
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <div className="h-full w-full touch-none select-none">
-      <div
-        className={
-          isHero
-            ? "aspect-square rounded-2xl border border-app-border bg-panel p-4 shadow-2xl sm:p-5"
-            : // : "h-full w-full rounded-xl bg-panel p-1.5 shadow-2xl sm:p-2"
-              "h-full w-full rounded-xl shadow-2xl"
-        }
-      >
-        <div
-          ref={boardRef}
-          {...pointerHandlers}
-          // className="grid touch-none select-none grid-cols-8 overflow-hidden rounded-xl border border-white/10"
-          className="grid touch-none select-none grid-cols-8 overflow-hidden rounded-sm border border-white/10"
-          style={{
-            touchAction: "none",
-            WebkitUserSelect: "none",
-            WebkitTouchCallout: "none",
-          }}
-        >
-          {Array.from({ length: 64 }).map((_, index) => {
-            const row = Math.floor(index / 8);
-            const col = index % 8;
-            const isDark = (row + col) % 2 === 1;
-            const square = getSquareKey(row, col, perspective);
-            const piece = position?.[square] ?? null;
+    <div
+      ref={boardRef}
+      className="sc-board"
+      data-interactive={isInteractive || undefined}
+      data-ambient={ambient || undefined}
+      role={isInteractive ? "grid" : "img"}
+      aria-label={label}
+      onKeyDown={isInteractive ? handleKeyDown : undefined}
+      {...(isInteractive ? pointerHandlers : {})}
+    >
+      <div className="sc-grid">{rows}</div>
 
-            const isSelected = selectedSquare === square;
-            const isCandidate = candidateSquares.includes(square);
-            const isLastMove = square === lastMoveFrom || square === lastMoveTo;
-            const isCaptureCandidate = isCandidate && !!piece;
-            const isDraggingSource = draggingFrom === square;
-            const isHoveredDrop = hoveredSquare === square;
-
-            return (
-              <div
-                key={square}
-                aria-label={`Square ${square}`}
-                style={{
-                  cursor: piece ? (isDraggingSource ? "grabbing" : "grab") : "default",
-                }}
-                className={`relative flex aspect-square items-center justify-center ${
-                  isDark ? "bg-board-dark" : "bg-board-light"
-                }`}
-              >
-                {isLastMove && (
-                  <span className="pointer-events-none absolute inset-0 bg-board-last-move" />
-                )}
-
-                {isSelected && (
-                  <span className="pointer-events-none absolute inset-0 bg-board-selected" />
-                )}
-
-                {isHoveredDrop && (
-                  <span className="pointer-events-none absolute inset-0 ring-5 ring-inset ring-white/70" />
-                )}
-
-                {col === 0 && (
-                  <span className="pointer-events-none absolute left-1.5 top-1.5 text-[9px] font-semibold uppercase tracking-wide text-board-coordinate sm:left-2 sm:top-2 sm:text-[10px]">
-                    {perspective === "white" ? 8 - row : row + 1}
-                  </span>
-                )}
-
-                {row === 7 && (
-                  <span className="pointer-events-none absolute bottom-1.5 right-1.5 text-[9px] font-semibold uppercase tracking-wide text-board-coordinate sm:bottom-2 sm:right-2 sm:text-[10px]">
-                    {perspective === "white" ? FILES[col] : FILES[7 - col]}
-                  </span>
-                )}
-
-                {isCandidate && !isCaptureCandidate && (
-                  <span className="pointer-events-none absolute h-3 w-3 rounded-full bg-board-candidate" />
-                )}
-
-                {isCaptureCandidate && (
-                  <span className="pointer-events-none absolute inset-[10%] rounded-full ring-2 ring-board-capture" />
-                )}
-
-                {piece && (
-                  <div
-                    className={`pointer-events-none relative h-[72%] w-[72%] ${
-                      isDraggingSource ? "opacity-0" : ""
-                    }`}
-                  >
-                    <Image
-                      src={getPieceSrc(piece)}
-                      alt={`${piece.color} ${piece.type}`}
-                      fill
-                      sizes="(max-width: 768px) 10vw, 72px"
-                      className="object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.35)]"
-                      draggable={false}
-                      priority={row <= 1 || row >= 6}
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {dragOverlay && (
+      {/* Re-created when the board flips, so pieces jump instead of crossing the board. */}
+      <div key={perspective} className="sc-pieces" aria-hidden>
+        {board.captured.map((piece) => (
           <div
-            className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2"
-            style={{
-              height: dragOverlay.size,
-              left: dragOverlay.x,
-              top: dragOverlay.y,
-              width: dragOverlay.size,
-            }}
+            key={`x-${piece.id}`}
+            className="sc-piece"
+            data-captured=""
+            data-instant=""
+            style={(() => {
+              const { x, y } = visualCoords(piece.square, perspective);
+              return { ["--x" as string]: x, ["--y" as string]: y };
+            })()}
+            onAnimationEnd={() => removeCaptured(piece.id)}
           >
-            <Image
-              src={getPieceSrc(dragOverlay.piece)}
-              alt=""
-              fill
-              sizes={`${Math.ceil(dragOverlay.size)}px`}
-              className="object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)]"
-              draggable={false}
-            />
+            <div className="sc-art">
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local SVGs */}
+              <img src={getPieceSrc(preferences.pieces, piece)} alt="" draggable={false} />
+            </div>
           </div>
+        ))}
+        {board.pieces.map((piece) =>
+          renderPiece(piece, {
+            "data-instant": piece.instant ? "" : undefined,
+            "data-moved": piece.moved ? "" : undefined,
+            "data-dragging": piece.square === draggingFrom ? "" : undefined,
+            "data-mated": piece.square === matedSquare ? "" : undefined,
+          })
         )}
       </div>
+
+      {children}
     </div>
   );
 }
+
+export const ChessBoard = memo(ChessBoardImpl);

@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
+import { Button } from "@/components/ui/Button";
 import type { AuthResponse } from "@/features/auth/api/auth";
 import { AuthModal } from "@/features/auth/components/AuthModal";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -10,10 +11,9 @@ import {
   BotGameOptions,
   type BotLevel,
 } from "@/features/game/components/setup/BotGameOptions";
-import { NewGameBoardPreview } from "@/features/game/components/setup/NewGameBoardPreview";
-import { NewGameSetupPanel } from "@/features/game/components/setup/NewGameSetupPanel";
-import { NewOnlineGameShell } from "@/features/game/components/setup/NewOnlineGameShell";
+import { PlayLayout, SetupPanelBody } from "@/features/game/components/setup/PlayLayout";
 import {
+  TimeControlPicker,
   findTimeControlFromGameSettings,
   findTimeControlFromSetupParams,
   hasTimeControlSetupParams,
@@ -23,13 +23,13 @@ import { toCreateGameRequest } from "@/features/game/setupPreferences";
 import { useGameSounds } from "@/features/game/sounds/GameSoundProvider";
 import { JOIN_PRELOAD_SOUNDS } from "@/features/game/sounds/gameSounds";
 import { createAiGame } from "@/lib/api/games";
+import { friendlyError } from "@/lib/friendlyError";
 import { saveGameSession } from "@/lib/storage/gameSession";
 import type { PieceColor } from "@/types/game";
 
 export function PlayAiClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const setupPanelRef = useRef<HTMLDivElement>(null);
   const { user, accessToken, isReady, isAuthenticated, refreshUser } = useAuth();
   const { prepareSounds } = useGameSounds();
 
@@ -55,19 +55,6 @@ export function PlayAiClient() {
   const [error, setError] = useState<string | null>(null);
   const [shouldStartAfterAuth, setShouldStartAfterAuth] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-
-  useEffect(() => {
-    if (window.matchMedia("(min-width: 1024px)").matches) return;
-
-    const animationFrame = window.requestAnimationFrame(() => {
-      setupPanelRef.current?.scrollIntoView({
-        block: "start",
-        behavior: "auto",
-      });
-    });
-
-    return () => window.cancelAnimationFrame(animationFrame);
-  }, []);
 
   const prepareGameAudio = useCallback(() => {
     void prepareSounds(JOIN_PRELOAD_SOUNDS);
@@ -100,7 +87,7 @@ export function PlayAiClient() {
 
         router.push(`/game/${result.game.id}`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to create game.");
+        setError(friendlyError(err, "The game couldn’t start. Try again in a moment."));
       } finally {
         setIsCreating(false);
       }
@@ -139,30 +126,23 @@ export function PlayAiClient() {
   );
 
   return (
-    <NewOnlineGameShell
-      panelRef={setupPanelRef}
-      board={
-        <NewGameBoardPreview
-          playerName={user?.displayName}
-          timeControl={currentTimeControl}
-          playerColor={playerColor}
-          opponentName={`SuperChess Bot L${botLevel}`}
-        />
-      }
-      panel={
-        <NewGameSetupPanel
-          title="Play AI"
-          playerName={user?.displayName}
-          isIdentityReady={isReady}
-          selectedTimeControl={currentTimeControl}
-          isCreating={isCreating}
+    <>
+      <PlayLayout
+        playerName={user?.displayName}
+        opponentName={`SuperChess Bot, level ${botLevel}`}
+        playerColor={playerColor}
+        clockMs={currentTimeControl.minutes * 60_000}
+      >
+        <SetupPanelBody
+          tab="/play/ai"
+          title="Play the bot"
+          intro="Practise against the computer. Bot games aren’t added to your history."
           error={error}
-          onTimeControlChange={setSelectedTimeControl}
-          onStartGame={beginCreateFlow}
-          onCreateInviteRoom={beginCreateFlow}
-          primaryActionLabel="Start vs AI"
-          creatingLabel="Starting..."
-          showSecondaryAction={false}
+          footer={
+            <Button variant="primary" onClick={() => void beginCreateFlow()} disabled={!isReady || isCreating}>
+              {isCreating ? "Starting game" : `Start ${currentTimeControl.label} game`}
+            </Button>
+          }
         >
           <BotGameOptions
             playerColor={playerColor}
@@ -170,19 +150,19 @@ export function PlayAiClient() {
             onPlayerColorChange={setPlayerColor}
             onBotLevelChange={setBotLevel}
           />
-        </NewGameSetupPanel>
-      }
-      overlays={
-        <AuthModal
-          isOpen={isAuthModalOpen}
-          onClose={() => {
-            setIsAuthModalOpen(false);
-            setShouldStartAfterAuth(false);
-          }}
-          onAuthenticated={handleAuthenticated}
-          reason="Sign in to play against SuperChess AI."
-        />
-      }
-    />
+          <TimeControlPicker selectedId={currentTimeControl.id} onChange={setSelectedTimeControl} />
+        </SetupPanelBody>
+      </PlayLayout>
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => {
+          setIsAuthModalOpen(false);
+          setShouldStartAfterAuth(false);
+        }}
+        onAuthenticated={handleAuthenticated}
+        reason="Sign in to play the bot."
+      />
+    </>
   );
 }

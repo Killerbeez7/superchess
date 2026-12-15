@@ -3,19 +3,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 
-import { LoadingSpinner } from "@/components/feedback/LoadingSpinner";
+import { useShellDialogs } from "@/components/app-shell/ShellDialogs";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { toast } from "@/components/ui/toast";
 import { AuthModal } from "@/features/auth/components/AuthModal";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { ChessBoard } from "@/features/game/components/board/ChessBoard";
-import { GameEndBanner } from "@/features/game/components/GameEndBanner";
 import { GamePlayerBar } from "@/features/game/components/GamePlayerBar";
-import { GameSearchingOverlay } from "@/features/game/components/GameSearchingOverlay";
-import { GameStartOverlay } from "@/features/game/components/GameStartOverlay";
 import { PromotionPicker } from "@/features/game/components/PromotionPicker";
 // components
-import { GameRoomShell } from "@/features/game/components/room/GameRoomShell";
-import { GameTable } from "@/features/game/components/room/GameTable";
-import { GameRightSidebar } from "@/features/game/components/room/GameRightSidebar";
+import { GameLayout, Panel } from "@/features/game/components/room/GameRoomShell";
+import { GamePanel, type GameStatusLine } from "@/features/game/components/room/GamePanel";
+import { ONLINE_SETUP_HREF, PLAY_AI_SETUP_HREF } from "@/features/game/setupRoutes";
+import { friendlyError } from "@/lib/friendlyError";
+import { notateMoves } from "@/utils/board/notation";
 // hooks
 import { useGame } from "@/features/game/hooks/useGame";
 import { useGameSession } from "@/features/game/hooks/useGameSession";
@@ -48,7 +50,14 @@ import {
   hasGameMatchmakingSearch,
 } from "@/lib/storage/gameSession";
 import { getBoardPositionFromGameState } from "@/utils/board/position";
-import type { BoardPiece } from "@/utils/board/position";
+import type { BoardPiece, BoardPosition } from "@/utils/board/position";
+
+function findKingSquare(position: BoardPosition, color: PieceColor) {
+  return (
+    Object.entries(position).find(([, piece]) => piece.type === "king" && piece.color === color)?.[0] ??
+    null
+  );
+}
 
 function getMoveSounds(
   previousGame: GameResponse | null,
@@ -178,9 +187,11 @@ export default function GameDetailsPage() {
   const params = useParams();
   const gameId = Array.isArray(params.id) ? params.id[0] : params.id;
   const [optimisticFen, setOptimisticFen] = useState<string | null>(null);
-  const [isEndModalDismissed, setIsEndModalDismissed] = useState(false);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [viewIndex, setViewIndex] = useState<number | null>(null);
+  const { openSettings } = useShellDialogs();
   const [showStartOverlay, setShowStartOverlay] = useState(false);
-  const [startOverlayKey, setStartOverlayKey] = useState(0);
+  const [, setStartOverlayKey] = useState(0);
   const [isMatchmakingSearch, setIsMatchmakingSearch] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const pendingTapMoveFromRef = useRef<string | null>(null);
@@ -192,7 +203,18 @@ export default function GameDetailsPage() {
     sounds: GameSoundName[];
   } | null>(null);
 
-  const { game, setGame, isLoading, setError, refresh } = useGame(gameId);
+  const { game, setGame, isLoading, error, setError: setGameError, refresh } = useGame(gameId);
+
+  // Same state as before; failures during play also show as a toast.
+  const setError = useCallback(
+    (message: string | null) => {
+      setGameError(message);
+      if (message) {
+        toast({ message: friendlyError(message, "Something went wrong. Try that again."), tone: "error" });
+      }
+    },
+    [setGameError]
+  );
   const { session, saveSession } = useGameSession(gameId);
   const localPlayerColor = session?.color;
   const { user, accessToken, isReady: isAuthReady, isAuthenticated } = useAuth();
@@ -544,22 +566,6 @@ export default function GameDetailsPage() {
 
   const canMoveOwnPieces = canInteractWithBoard && !timedOutColor;
 
-  const showEndModal =
-    !!game && (game.status === "completed" || !!timedOutColor) && !isEndModalDismissed;
-
-  const showWaitingForOpponentOverlay =
-    !!game && session?.color === "white" && game.status === "waiting" && !game.blackPlayer;
-
-  useEffect(() => {
-    const handleGameStatus = async () => {
-      if (game?.status === "active" && !timedOutColor) {
-        setIsEndModalDismissed(false);
-      }
-    };
-
-    handleGameStatus();
-  }, [game?.status, timedOutColor]);
-
   const isOwnPlayablePiece = useCallback(
     (piece: BoardPiece | null) =>
       !!piece &&
@@ -764,11 +770,17 @@ export default function GameDetailsPage() {
   }, [canTakeBlackSeat, isAuthReady, isAuthenticated]);
 
   const activeTurnColor = pendingBotColor ?? game?.whoseTurn;
-  const isWhiteTurn = game?.status === "active" && activeTurnColor === "white";
-  const isBlackTurn = game?.status === "active" && activeTurnColor === "black";
-  const blackPlayerName = game?.blackPlayer?.displayName ?? "Waiting for player 2";
-  const whitePlayerName = game?.whitePlayer.displayName ?? "Waiting for player 1";
-  const boardPerspective = localPlayerColor ?? "white";
+  const isLive = game?.status === "active" && !timedOutColor;
+  const isWhiteTurn = isLive && activeTurnColor === "white";
+  const isBlackTurn = isLive && activeTurnColor === "black";
+  const whitePlayerName = game?.whitePlayer.displayName ?? "White";
+  const blackPlayerName = game?.blackPlayer?.displayName ?? "Open seat";
+  const naturalPerspective: PieceColor = localPlayerColor ?? "white";
+  const boardPerspective: PieceColor = isFlipped
+    ? naturalPerspective === "white"
+      ? "black"
+      : "white"
+    : naturalPerspective;
 
   const displayedWhiteTimer =
     pendingBotColor === "white" ? pendingWhiteTimer : whiteTimer;
@@ -779,171 +791,338 @@ export default function GameDetailsPage() {
   const displayedBlackTimeRemainingMs =
     pendingBotColor === "black" ? pendingBlackTimeRemainingMs : blackTimeRemainingMs;
 
-  const whitePlayerView = {
-    name: whitePlayerName,
-    color: "white" as const,
-    timer: displayedWhiteTimer,
-    timeRemainingMs: displayedWhiteTimeRemainingMs,
-    isActive: isWhiteTurn,
-    action: null,
-  };
+  // Display only: standard notation and the positions for reviewing moves.
+  const notated = useMemo(
+    () => notateMoves(game?.moves ?? [], game?.currentFen),
+    [game?.moves, game?.currentFen]
+  );
+  const canReview = notated.length > 0 && notated.every((move) => move.fen);
+  const [seenMoveCount, setSeenMoveCount] = useState(notated.length);
+  if (seenMoveCount !== notated.length) {
+    // A new move always brings the board back to the live position.
+    setSeenMoveCount(notated.length);
+    setViewIndex(null);
+  }
+  const reviewMove = viewIndex !== null ? notated[viewIndex] : null;
+  const reviewFen = reviewMove?.fen ?? null;
+  const reviewPosition = useMemo(
+    () => (reviewFen ? getBoardPositionFromGameState(reviewFen) : null),
+    [reviewFen]
+  );
+  const shownPosition = reviewPosition ?? boardPosition;
+  const shownFen = reviewFen ?? displayedFen;
+  const sideToMove: PieceColor = shownFen?.split(" ")[1] === "b" ? "black" : "white";
+  const lastNotated = notated[notated.length - 1] ?? null;
 
-  const blackPlayerView = {
-    name: blackPlayerName,
-    color: "black" as const,
-    timer: displayedBlackTimer,
-    timeRemainingMs: displayedBlackTimeRemainingMs,
-    isActive: isBlackTurn,
+  const isEnded = !!game && (game.status === "completed" || !!timedOutColor);
+  const winnerColor: PieceColor | null = !game
+    ? null
+    : game.status === "completed"
+      ? game.winnerColor
+      : timedOutColor
+        ? timedOutColor === "white"
+          ? "black"
+          : "white"
+        : null;
+  const endReason = game?.status === "completed" ? game.endReason : timedOutColor ? "timeout" : null;
+  const checkedSquare = isKingInCheck(shownPosition, sideToMove)
+    ? findKingSquare(shownPosition, sideToMove)
+    : null;
+  const matedSquare =
+    !reviewPosition && endReason === "checkmate" && winnerColor
+      ? findKingSquare(boardPosition, winnerColor === "white" ? "black" : "white")
+      : null;
+
+  const nameOf = (color: PieceColor) => (color === "white" ? whitePlayerName : blackPlayerName);
+  const opponentColor: PieceColor | null = localPlayerColor
+    ? localPlayerColor === "white"
+      ? "black"
+      : "white"
+    : null;
+
+  const status: GameStatusLine = (() => {
+    if (!game) return { title: "Loading game" };
+    if (isEnded) {
+      const title = winnerColor
+        ? localPlayerColor
+          ? winnerColor === localPlayerColor
+            ? "You won"
+            : "You lost"
+          : `${nameOf(winnerColor)} won`
+        : "Draw";
+      const line =
+        endReason === "checkmate"
+          ? `Checkmate${lastNotated ? ` with ${lastNotated.san.replace("#", "")}` : ""}.`
+          : endReason === "timeout" && winnerColor
+            ? `${nameOf(winnerColor === "white" ? "black" : "white")} ran out of time.`
+            : endReason === "stalemate"
+              ? "Stalemate: no legal moves and no check."
+              : "The game is over.";
+      return { title, line, tone: winnerColor && winnerColor === localPlayerColor ? "good" : "default" };
+    }
+    if (game.status === "abandoned") return { title: "Game abandoned", line: "This game was not finished." };
+    if (game.status === "waiting") {
+      if (canTakeBlackSeat) return { title: "A seat is open", line: "Join as Black and the game starts." };
+      if (session?.color === "white") {
+        return {
+          title: isMatchmakingSearch ? "Finding an opponent" : "Waiting for an opponent",
+          line: isMatchmakingSearch
+            ? `Looking for someone who wants ${formatMatchmakingSubtitle(game)}.`
+            : "Send the link below. The game starts when someone joins.",
+        };
+      }
+      return { title: "Waiting for players" };
+    }
+    if (reviewMove) {
+      return { title: `Move ${viewIndex! + 1}`, line: `${reviewMove.color === "white" ? "White" : "Black"} played ${reviewMove.san}.` };
+    }
+    if (!localPlayerColor) {
+      return { title: `${activeTurnColor === "black" ? "Black" : "White"} to move`, line: lastNotated ? `Last move ${lastNotated.san}.` : undefined };
+    }
+    if (activeTurnColor === localPlayerColor) {
+      if (checkedSquare) return { title: "Check", line: "Your king is under attack. Your move.", tone: "danger" };
+      return {
+        title: "Your move",
+        line: lastNotated && opponentColor ? `${nameOf(opponentColor)} played ${lastNotated.san}.` : `You have the ${localPlayerColor} pieces.`,
+      };
+    }
+    return {
+      title: pendingBotColor ? "Bot is thinking" : `${opponentColor ? nameOf(opponentColor) : "Opponent"} to move`,
+      line: lastNotated ? `You played ${lastNotated.san}.` : undefined,
+    };
+  })();
+
+  const announcement = [
+    lastNotated ? `${lastNotated.color === "white" ? "White" : "Black"}: ${lastNotated.spoken}.` : "",
+    isEnded || checkedSquare ? `${status.title}. ${status.line ?? ""}` : "",
+  ].join(" ");
+
+  const canDrag = useCallback(
+    (_square: string, piece: BoardPiece) => isOwnPlayablePiece(piece),
+    [isOwnPlayablePiece]
+  );
+  const selectionMuted = !!selectedSquare && !isOwnPlayablePiece(boardPosition[selectedSquare] ?? null);
+  const pendingFrom = pendingPromotionMove?.from;
+  const pendingTo = pendingPromotionMove?.to;
+  const pendingMove = useMemo(
+    () => (pendingFrom && pendingTo ? { from: pendingFrom, to: pendingTo } : null),
+    [pendingFrom, pendingTo]
+  );
+  const flipBoard = useCallback(() => setIsFlipped((flipped) => !flipped), []);
+
+  const inviteUrl = typeof window !== "undefined" && game ? `${window.location.origin}/game/${game.id}` : "";
+  const copyInvite = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      toast({ message: "Invite link copied" });
+    } catch {
+      toast({ message: "Couldn’t copy. Select the link and copy it instead.", tone: "error" });
+    }
+  }, [inviteUrl]);
+  const shareInvite = useCallback(async () => {
+    try {
+      await navigator.share({ title: "Play me on SuperChess", url: inviteUrl });
+    } catch {
+      // Closing the share sheet is not an error.
+    }
+  }, [inviteUrl]);
+
+  const timeControl = game
+    ? `${Math.round(game.initialClockMs / 60000)}+${Math.round(game.incrementMs / 1000)}`
+    : "5+0";
+  const newGameHref = `${game?.kind === "bot" ? PLAY_AI_SETUP_HREF : ONLINE_SETUP_HREF}?timeControl=${encodeURIComponent(timeControl)}`;
+
+  const playerView = (color: PieceColor) => ({
+    name: color === "white" ? whitePlayerName : blackPlayerName,
+    color,
+    detail:
+      color === localPlayerColor
+        ? `You, ${color}`
+        : (color === "white" ? game?.whitePlayer : game?.blackPlayer)?.isBot
+          ? `Bot, ${color}`
+          : undefined,
+    timer: color === "white" ? displayedWhiteTimer : displayedBlackTimer,
+    timeRemainingMs: !game || (color === "black" && !game.blackPlayer)
+      ? undefined
+      : color === "white"
+        ? displayedWhiteTimeRemainingMs
+        : displayedBlackTimeRemainingMs,
+    isActive: color === "white" ? isWhiteTurn : isBlackTurn,
+    isYou: color === localPlayerColor,
+    entering: showStartOverlay,
     action:
-      canTakeBlackSeat && isAuthReady ? (
-        <button
-          type="button"
-          onClick={handleJoinWithIdentity}
-          disabled={isJoining}
-          className="rounded-md bg-primary-green px-3 py-1 text-[11px] font-semibold text-panel transition hover:bg-primary-green-hover disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isJoining ? "Joining..." : "Join"}
-        </button>
+      color === "black" && canTakeBlackSeat && isAuthReady ? (
+        <Button variant="primary" onClick={handleJoinWithIdentity} disabled={isJoining} className="min-h-10 px-3">
+          {isJoining ? "Joining" : "Join"}
+        </Button>
       ) : null,
-  };
+  });
 
-  const topPlayerView = boardPerspective === "white" ? blackPlayerView : whitePlayerView;
+  const topColor: PieceColor = boardPerspective === "white" ? "black" : "white";
+  const bottomColor: PieceColor = boardPerspective;
 
-  const bottomPlayerView =
-    boardPerspective === "white" ? whitePlayerView : blackPlayerView;
+  if (isLoading || !game) {
+    const failed = !isLoading && !game;
+    const notFound = failed && /not found/i.test(error ?? "");
 
-  if (isLoading) {
     return (
-      <GameRoomShell
-        table={
-          <section className="flex h-full w-full items-center justify-center rounded-2xl border border-app-border bg-sidebar">
-            <LoadingSpinner />
-          </section>
+      <GameLayout
+        label="Game"
+        top={<div className="h-12" />}
+        bottom={<div className="h-12" />}
+        board={
+          failed ? (
+            <div className="grid aspect-square place-items-center rounded-panel bg-surface">
+              <EmptyState
+                art={notFound ? "not-found" : "offline"}
+                title={notFound ? "This game doesn’t exist" : "Couldn’t load this game"}
+                action={
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {!notFound ? (
+                      <Button variant="primary" onClick={() => void handleRefresh()}>
+                        Try again
+                      </Button>
+                    ) : null}
+                    <ButtonLink href="/play" variant="secondary">
+                      Go to the lobby
+                    </ButtonLink>
+                  </div>
+                }
+              >
+                {notFound
+                  ? "The link may be mistyped, or the room was never started."
+                  : "Check your connection. Your game is safe on the server."}
+              </EmptyState>
+            </div>
+          ) : (
+            <div className="skeleton aspect-square" aria-label="Loading game" />
+          )
         }
-        sidebar={
-          <GameRightSidebar
-            game={game}
-            gameId={gameId ?? ""}
-            isConnected={isConnected}
-            onRefresh={handleRefresh}
-          />
+        panel={
+          <Panel>
+            <div className="grid gap-3 p-6">
+              <div className="skeleton h-8 w-2/3" />
+              <div className="skeleton h-5 w-1/2" />
+            </div>
+          </Panel>
         }
       />
     );
   }
 
-  if (!game) {
-    return (
-      <GameRoomShell
-        table={
-          <section className="rounded-2xl border border-red-500/20 bg-red-500/10 p-8 text-sm text-red-200">
-            Game not found.
-          </section>
-        }
-        sidebar={
-          <GameRightSidebar
-            game={null}
-            gameId={gameId ?? ""}
-            isConnected={isConnected}
-            onRefresh={handleRefresh}
-          />
-        }
-      />
-    );
-  }
+  const isPlayer = !!localPlayerColor;
+  const isWaitingOwner = game.status === "waiting" && session?.color === "white" && !game.blackPlayer;
+
+  const statusActions = isEnded ? (
+    <>
+      <ButtonLink href={newGameHref} variant="primary">
+        New game
+      </ButtonLink>
+      {canReview ? (
+        <Button variant="secondary" onClick={() => setViewIndex(0)}>
+          Review moves
+        </Button>
+      ) : null}
+    </>
+  ) : isWaitingOwner && !isMatchmakingSearch ? (
+    <div className="grid w-full gap-2">
+      <p className="truncate rounded-control bg-well px-3 py-2.5 text-small text-ink-muted" title={inviteUrl}>
+        {inviteUrl}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="primary" onClick={() => void copyInvite()}>
+          Copy invite link
+        </Button>
+        {typeof navigator !== "undefined" && "share" in navigator ? (
+          <Button variant="secondary" onClick={() => void shareInvite()}>
+            Share
+          </Button>
+        ) : null}
+      </div>
+      <p className="text-small text-ink-muted">Your room stays in the lobby for 15 minutes.</p>
+    </div>
+  ) : null;
+
+  const actions = (
+    <>
+      <Button variant="secondary" className="flex-1" onClick={flipBoard} aria-keyshortcuts="F">
+        Flip board
+      </Button>
+      <Button variant="secondary" className="flex-1" onClick={openSettings}>
+        Settings
+      </Button>
+      {!isPlayer || isEnded || game.status === "waiting" ? (
+        <ButtonLink href="/play" variant="quiet" className="flex-1">
+          Lobby
+        </ButtonLink>
+      ) : null}
+    </>
+  );
 
   return (
-    <GameRoomShell
-      table={
-        <GameTable
-          topPlayer={
-            <GamePlayerBar
-              name={topPlayerView.name}
-              color={topPlayerView.color}
-              timer={topPlayerView.timer}
-              timeRemainingMs={topPlayerView.timeRemainingMs}
-              isActive={topPlayerView.isActive}
-              action={topPlayerView.action}
-            />
-          }
-          board={
-            <ChessBoard
-              variant="app"
-              perspective={boardPerspective}
-              position={boardPosition}
-              interactive={canUseBoardInput}
-              selectedSquare={selectedSquare}
-              candidateSquares={candidateSquares}
-              lastMoveFrom={lastMoveFrom}
-              lastMoveTo={lastMoveTo}
-              onPiecePress={handleBoardPiecePress}
-              onSquareTap={handleBoardTap}
-              onDragEnd={handleBoardDragEnd}
-            />
-          }
-          overlays={
-            <>
-              <GameSearchingOverlay
-                isOpen={showWaitingForOpponentOverlay}
-                title="Waiting for opponent"
-                subtitle={formatMatchmakingSubtitle(game)}
+    <>
+      <GameLayout
+        label="Game"
+        top={<GamePlayerBar {...playerView(topColor)} />}
+        bottom={<GamePlayerBar {...playerView(bottomColor)} />}
+        board={
+          <ChessBoard
+            perspective={boardPerspective}
+            position={shownPosition}
+            interactive={canUseBoardInput && !reviewPosition}
+            selectedSquare={reviewPosition ? null : selectedSquare}
+            selectionMuted={selectionMuted}
+            candidateSquares={candidateSquares}
+            lastMoveFrom={reviewMove?.from ?? lastMoveFrom}
+            lastMoveTo={reviewMove?.to ?? lastMoveTo}
+            checkedSquare={checkedSquare}
+            matedSquare={matedSquare}
+            pendingMove={pendingMove}
+            label={`Chessboard, ${boardPerspective} at the bottom`}
+            canDrag={canDrag}
+            onPiecePress={handleBoardPiecePress}
+            onSquareTap={handleBoardTap}
+            onDragEnd={handleBoardDragEnd}
+            onFlip={flipBoard}
+          >
+            {pendingPromotionMove && canUseBoardInput ? (
+              <PromotionPicker
+                color={pendingPromotionMove.color}
+                square={pendingPromotionMove.to}
+                perspective={boardPerspective}
+                onSelect={(promotion) => {
+                  unlockSounds();
+                  void handlePromotionSelect(promotion);
+                }}
+                onCancel={handlePromotionCancel}
               />
+            ) : null}
+          </ChessBoard>
+        }
+        panel={
+          <GamePanel
+            status={status}
+            statusActions={statusActions}
+            moves={notated}
+            viewing={viewIndex}
+            canReview={canReview}
+            onView={setViewIndex}
+            actions={actions}
+            reconnecting={!isConnected && game.status !== "completed"}
+          />
+        }
+      />
 
-              {showStartOverlay && (
-                <GameStartOverlay
-                  key={startOverlayKey}
-                  whitePlayerName={whitePlayerName}
-                  blackPlayerName={blackPlayerName}
-                />
-              )}
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
 
-              {showEndModal && game && (
-                <GameEndBanner
-                  game={game}
-                  timedOutColor={timedOutColor}
-                  onDismiss={() => setIsEndModalDismissed(true)}
-                />
-              )}
-
-              <AuthModal
-                isOpen={isAuthModalOpen}
-                onClose={() => setIsAuthModalOpen(false)}
-                onAuthenticated={handleAuthenticated}
-                reason="Sign in to join this SuperChess room."
-              />
-
-              {pendingPromotionMove && (
-                <PromotionPicker
-                  color={pendingPromotionMove.color}
-                  onSelect={(promotion) => {
-                    unlockSounds();
-                    void handlePromotionSelect(promotion);
-                  }}
-                  onCancel={handlePromotionCancel}
-                />
-              )}
-            </>
-          }
-          bottomPlayer={
-            <GamePlayerBar
-              name={bottomPlayerView.name}
-              color={bottomPlayerView.color}
-              timer={bottomPlayerView.timer}
-              timeRemainingMs={bottomPlayerView.timeRemainingMs}
-              isActive={bottomPlayerView.isActive}
-              action={bottomPlayerView.action}
-            />
-          }
-        />
-      }
-      sidebar={
-        <GameRightSidebar
-          game={game}
-          gameId={gameId ?? ""}
-          isConnected={isConnected}
-          onRefresh={handleRefresh}
-        />
-      }
-    />
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onAuthenticated={handleAuthenticated}
+        reason="Sign in to take the open seat."
+      />
+    </>
   );
 }

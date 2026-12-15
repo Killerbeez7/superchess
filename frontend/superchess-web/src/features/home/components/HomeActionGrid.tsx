@@ -1,18 +1,14 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import Link from "next/link";
+import { useCallback, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { FaBolt, FaChessKnight, FaRobot, FaUserGroup } from "react-icons/fa6";
+import clsx from "clsx";
 
 import type { AuthResponse } from "@/features/auth/api/auth";
 import { AuthModal } from "@/features/auth/components/AuthModal";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { GameSearchingOverlay } from "@/features/game/components/GameSearchingOverlay";
-import {
-  FRIEND_ONLINE_SETUP_HREF,
-  ONLINE_SETUP_HREF,
-  PLAY_AI_SETUP_HREF,
-} from "@/features/game/setupRoutes";
+import { FRIEND_ONLINE_SETUP_HREF, PLAY_AI_SETUP_HREF } from "@/features/game/setupRoutes";
 import {
   DEFAULT_GAME_SETTINGS,
   formatGameSetupSummary,
@@ -21,9 +17,23 @@ import {
 import { useGameSounds } from "@/features/game/sounds/GameSoundProvider";
 import { JOIN_PRELOAD_SOUNDS } from "@/features/game/sounds/gameSounds";
 import { matchmakeGame } from "@/lib/api/games";
+import { friendlyError } from "@/lib/friendlyError";
 import { markGameMatchmakingSearch, saveGameSession } from "@/lib/storage/gameSession";
 
-import { HomeActionCard } from "./HomeActionCard";
+const tileClass = (primary: boolean) =>
+  clsx(
+    "press block rounded-panel px-6 pt-5 pb-6 text-left",
+    primary ? "bg-green text-on-green hover:bg-green-hover" : "bg-surface hover:bg-raised"
+  );
+
+function TileText({ title, text, primary = false }: { title: ReactNode; text: string; primary?: boolean }) {
+  return (
+    <>
+      <span className="block font-display text-title font-semibold">{title}</span>
+      <span className={clsx("mt-1 block", primary ? "text-on-green/80" : "text-ink-muted")}>{text}</span>
+    </>
+  );
+}
 
 export function HomeActionGrid() {
   const router = useRouter();
@@ -66,7 +76,7 @@ export function HomeActionGrid() {
 
         router.push(`/game/${result.game.id}`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to start quick game.");
+        setError(friendlyError(err, "Couldn’t start a game. Try again in a moment."));
       } finally {
         setIsCreatingQuickGame(false);
       }
@@ -103,45 +113,30 @@ export function HomeActionGrid() {
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-2xl">
-        <section className="grid gap-3 sm:grid-cols-2">
-          <HomeActionCard
-            title={isCreatingQuickGame ? "Starting..." : "Quick Play"}
-            description={quickPlayDescription}
-            onClick={handleQuickPlay}
-            icon={<FaBolt />}
-            featured
-            isBusy={isCreatingQuickGame}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <button
+          type="button"
+          onClick={handleQuickPlay}
+          disabled={isCreatingQuickGame}
+          aria-busy={isCreatingQuickGame}
+          className={clsx(tileClass(true), "disabled:cursor-wait")}
+        >
+          <TileText
+            primary
+            title={isCreatingQuickGame ? "Finding a game" : "Quick match"}
+            text={quickPlayDescription.replaceAll(" · ", ", ")}
           />
-          <HomeActionCard
-            title="New Game"
-            description="Choose time and mode."
-            href={ONLINE_SETUP_HREF}
-            icon={<FaChessKnight />}
-          />
-          <HomeActionCard
-            title="Play Friend"
-            description="Start a private room link."
-            href={FRIEND_ONLINE_SETUP_HREF}
-            icon={<FaUserGroup />}
-          />
-          <HomeActionCard
-            title="Play AI"
-            description="Practice against the engine."
-            href={PLAY_AI_SETUP_HREF}
-            icon={<FaRobot />}
-          />
-        </section>
-
-        <GameSearchingOverlay
-          isOpen={isCreatingQuickGame}
-          title="Finding opponent"
-          subtitle={quickPlayDescription}
-        />
+        </button>
+        <Link href={FRIEND_ONLINE_SETUP_HREF} className={tileClass(false)}>
+          <TileText title="Play a friend" text="Send a private link" />
+        </Link>
+        <Link href={PLAY_AI_SETUP_HREF} className={tileClass(false)}>
+          <TileText title="Play the bot" text="Three levels, either colour" />
+        </Link>
       </div>
 
       {error ? (
-        <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+        <p role="alert" className="mt-3 rounded-control bg-danger-soft px-4 py-3 text-small">
           {error}
         </p>
       ) : null}
@@ -150,7 +145,7 @@ export function HomeActionGrid() {
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
         onAuthenticated={handleAuthenticated}
-        reason="Sign in to start a quick SuperChess game."
+        reason="Sign in to start a quick game."
       />
     </>
   );

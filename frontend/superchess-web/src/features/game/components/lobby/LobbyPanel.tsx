@@ -2,11 +2,16 @@
 
 import type { SubmitEvent } from "react";
 
-import { LoadingSpinner } from "@/components/feedback/LoadingSpinner";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { TextField } from "@/components/ui/fields";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { SetupPanelBody } from "@/features/game/components/setup/PlayLayout";
+import { formatGameSetupSummary } from "@/features/game/setupPreferences";
+import { friendlyError } from "@/lib/friendlyError";
 import type { GameResponse } from "@/types/game";
 
-import { JoinByCodeDisclosure } from "./JoinByCodeDisclosure";
-import { OpenRoomsList } from "./OpenRoomsList";
+import { OpenRoomRow } from "./OpenRoomRow";
 
 type LobbyPanelProps = {
   isIdentityReady: boolean;
@@ -25,6 +30,12 @@ type LobbyPanelProps = {
   onRefreshGames: () => void | Promise<void>;
 };
 
+/** Accepts a pasted invite link as well as a bare code. */
+function codeFrom(value: string) {
+  const match = value.match(/\/game\/([^/?#\s]+)/);
+  return match ? match[1] : value;
+}
+
 export function LobbyPanel({
   isIdentityReady,
   joinGameId,
@@ -41,68 +52,79 @@ export function LobbyPanel({
   onOpenRoom,
   onRefreshGames,
 }: LobbyPanelProps) {
+  const { user } = useAuth();
+  const summary = formatGameSetupSummary(user?.lastGameSettings);
+
   return (
-    <aside className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-white/8 bg-[#262421] shadow-2xl lg:h-full">
-      <header className="shrink-0 border-b border-white/8 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b8b8b8]">
-              SuperChess
-            </p>
-            <h1 className="mt-1 truncate text-xl font-bold text-white">
-              Play SuperChess
-            </h1>
-          </div>
-          <span
-            className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${
-              isRealtimeConnected
-                ? "border-[#81b64c]/25 bg-[#81b64c]/10 text-[#81b64c]"
-                : "border-amber-500/20 bg-amber-500/10 text-amber-300"
-            }`}
-          >
-            {isRealtimeConnected ? "Live" : "Offline"}
-          </span>
+    <SetupPanelBody
+      tab="/play"
+      title="Open games"
+      intro={
+        isRealtimeConnected
+          ? "Rooms waiting for a second player. This list updates by itself."
+          : "Reconnecting. The list may be out of date until then."
+      }
+      error={error ? friendlyError(error, "Something went wrong. Try again in a moment.") : null}
+      footer={
+        <Button variant="secondary" onClick={() => void onCreateGame()} disabled={!isIdentityReady || isCreatingGame}>
+          {isCreatingGame ? "Opening a room" : `Open a room: ${summary}`}
+        </Button>
+      }
+    >
+      <section aria-labelledby="rooms-title">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="rooms-title" className="text-small font-semibold">
+            {isLoadingGames ? "Waiting rooms" : `${waitingGames.length} waiting`}
+          </h2>
+          <Button variant="quiet" className="min-h-10 px-3" onClick={() => void onRefreshGames()}>
+            Refresh
+          </Button>
         </div>
-      </header>
 
-      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-4">
-        {!isIdentityReady ? (
-          <div className="rounded-xl border border-dashed border-white/8 bg-[#1f1e1b] p-5">
-            <LoadingSpinner />
+        {isLoadingGames ? (
+          <div className="grid gap-4 py-4" aria-label="Loading rooms">
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="flex items-center gap-3">
+                <div className="grid flex-1 gap-2">
+                  <div className="skeleton h-4 w-32" />
+                  <div className="skeleton h-3 w-24" />
+                </div>
+                <div className="skeleton h-11 w-16" />
+              </div>
+            ))}
           </div>
-        ) : null}
-
-        <button
-          type="button"
-          onClick={() => void onCreateGame()}
-          disabled={!isIdentityReady || isCreatingGame}
-          className="h-9 w-full rounded-md bg-[#81b64c] px-4 text-xs font-bold text-[#1f1e1b] shadow-sm transition hover:bg-[#95c85a] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isCreatingGame ? "Creating..." : "New Game"}
-        </button>
-
-        <JoinByCodeDisclosure
-          value={joinGameId}
-          isJoining={isJoiningGame}
-          onChange={onJoinGameIdChange}
-          onSubmit={onJoinGame}
-        />
-
-        <OpenRoomsList
-          games={waitingGames}
-          isLoading={isLoadingGames}
-          isJoining={isJoiningGame}
-          onRefresh={onRefreshGames}
-          onJoin={onJoinExistingGame}
-          onOpen={onOpenRoom}
-        />
-
-        {error && (
-          <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-200">
-            {error}
-          </div>
+        ) : waitingGames.length === 0 ? (
+          <EmptyState art="no-rooms" title="No one is waiting" compact>
+            Open a room below and it shows up here for others.
+          </EmptyState>
+        ) : (
+          <ul className="divide-y divide-line">
+            {waitingGames.map((game) => (
+              <OpenRoomRow
+                key={game.id}
+                game={game}
+                isJoining={isJoiningGame}
+                onJoin={onJoinExistingGame}
+                onOpen={onOpenRoom}
+              />
+            ))}
+          </ul>
         )}
-      </div>
-    </aside>
+      </section>
+
+      <form onSubmit={onJoinGame} className="grid gap-2">
+        <TextField
+          label="Join with a link or code"
+          value={joinGameId}
+          onChange={(event) => onJoinGameIdChange(codeFrom(event.target.value.trim()))}
+          placeholder="Paste the invite link"
+          autoComplete="off"
+          spellCheck={false}
+        />
+        <Button type="submit" variant="secondary" disabled={isJoiningGame || !joinGameId}>
+          {isJoiningGame ? "Joining" : "Join game"}
+        </Button>
+      </form>
+    </SetupPanelBody>
   );
 }

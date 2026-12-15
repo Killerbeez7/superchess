@@ -16,6 +16,7 @@ import {
   SOUND_VOLUME,
   type GameSoundName,
 } from "@/features/game/sounds/gameSounds";
+import { usePreferences } from "@/features/preferences/usePreferences";
 
 type SoundRegistry = Partial<Record<GameSoundName, Howl>>;
 
@@ -62,6 +63,11 @@ export function GameSoundProvider({ children }: { children: ReactNode }) {
   const soundsRef = useRef<SoundRegistry>({});
   const loadPromisesRef = useRef<Partial<Record<GameSoundName, Promise<void>>>>({});
   const isUnlockedRef = useRef(false);
+  const { sound } = usePreferences();
+
+  useEffect(() => {
+    Howler.mute(!sound);
+  }, [sound]);
 
   const ensureSound = useCallback((name: GameSoundName) => {
     const existing = soundsRef.current[name];

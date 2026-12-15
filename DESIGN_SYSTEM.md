@@ -1,6 +1,6 @@
 # SuperChess design system
 
-Tokens live in `frontend/superchess-web/src/app/tokens.css`. Artwork was added in Phase 3. Screens move over to the system in Phase 4.
+Tokens live in `frontend/superchess-web/src/app/tokens.css`, board styles in `board.css`, shared layout and motion classes in `globals.css`. Every screen uses the system as of Phase 4.
 
 Live preview, private to the owner: https://claude.ai/artifact/KVb3aRzHHRF29trCjqSonL
 
@@ -127,12 +127,14 @@ Controls are 44px tall or more. Panels are never nested inside panels; use a sep
 
 ### Game screen
 
-| Width | Layout |
+| Screen | Layout |
 |---|---|
-| 1024 and up | Navigation 224, board, panel 380 |
-| 640 to 1023 | Top bar, board, panel at 260 |
-| Phone, upright | Top bar, opponent, board, you, one-line move strip, status, actions. All on one screen |
-| Phone, sideways | Board at full height, players and status beside it |
+| 1024 and wider | Side navigation 224, board as tall as the screen allows, panel 272 to 380 |
+| 640 and wider, held sideways | Top bar, board, panel beside it |
+| Phones and tablets, upright | Top bar, opponent, board, you, then the panel: move strip, status, actions |
+| Phones held sideways | Narrow navigation rail, board at full height, players and status beside it |
+
+The layout lives in `.game-layout` in `globals.css`. The `wide` and `phone-land` Tailwind variants use the same breakpoints. Setup and lobby screens use the same layout with a preview board, and show only the panel on upright phones.
 
 Panel order is always status, moves, actions. A waiting room shows the invite link where moves will go. A finished game shows the result and "New game" in the status area, so the final position stays visible.
 
@@ -153,7 +155,9 @@ Decided with emil-design-eng's questions, in order: how often is it seen, what i
 | `--sc-enter`, `--sc-exit` | 200ms, 140ms | Status line, new move, popovers | Leaving is faster than arriving |
 | `--sc-dialog` | 240ms in, 140ms out | Dialogs, from 96% size | Seen rarely, so it can be calmer |
 | `--sc-toast` | 400ms, `ease` | Toasts, from the bottom edge | Sonner's timing. Soft, because it interrupts |
-| `--sc-result` | 600ms total | End of game | Happens once a game, so this is where some drama is allowed |
+| `--sc-result` | 600ms | Checkmate: the beaten king topples, after the final move lands | Happens once a game, so this is where some drama is allowed |
+| Page enter | 200ms, 4px | Each route fades in | Seen on every navigation, so it is short and barely moves |
+| Home board | 900ms, `ease-move`, a move every 2.4s | Replays Légal’s Mate | Decoration, so it is slow. It pauses off screen and in background tabs, and holds still under reduced motion |
 | `--sc-shift` | 8px | How far entering text travels | Enough to notice, too little to distract |
 
 **Curves:** `ease-enter` `cubic-bezier(0.23, 1, 0.32, 1)` is the default. `ease-move` `cubic-bezier(0.77, 0, 0.175, 1)` is for the home screen's slow board. `ease-drawer` `cubic-bezier(0.32, 0.72, 0, 1)` is for side panels.
@@ -188,6 +192,7 @@ Every control has default, hover, pressed, focused, disabled and busy states. Fo
 | **Clock** | 28px tabular, at least 96px wide. Waiting is plain, running is brass, under 30 seconds orange, under 10 red with tenths. Only the running clock changes colour. Screen readers hear it at 30 and 10 seconds, not every second |
 | **Promotion picker** | Four pieces in a column growing from the promotion square. Q, R, B, N and arrow keys. Escape cancels. Closes if the game ends |
 | **Status line** | Besley heading plus one line of explanation. Announced to screen readers |
+| **Settings** | Sheet on phones, dialog elsewhere. Theme (dark, light, match device), board, pieces, coordinates, move hints, sound. Saved on the device and applied before the first paint |
 | **Eval bar** | 12px wide beside the board, ink for Black and cream for White, moving by `transform: scaleY` over 400ms. **Specified but not built:** the app has no engine evaluation to show |
 | **Empty state** | One drawing, one sentence, one action |
 
@@ -211,5 +216,4 @@ Pieces need a board-coloured background. On near-black, the white queen's crown 
 
 - Use the utilities above. Don't write raw colours, sizes or durations in components.
 - `data-theme="light"` on `<html>` switches theme. `data-board="slate"` switches board.
-- The old variables in `globals.css` stay until each screen moves over in Phase 4, then they are deleted.
-- Headings need `font-display` and text needs `font-text`, until Phase 4 makes `font-text` the default.
+- Text is Hanken Grotesk by default. Headings use `font-display`.

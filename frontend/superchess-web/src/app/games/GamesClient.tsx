@@ -1,50 +1,57 @@
 "use client";
 
-import { Container } from "@/components/layout/Container";
-import { PageShell } from "@/components/layout/PageShell";
-import { GameHistoryTable } from "@/features/game/components/history/GameHistoryTable";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { useShellDialogs } from "@/components/app-shell/ShellDialogs";
+import { GameHistoryList } from "@/features/game/components/history/GameHistoryList";
 import { useGameHistory } from "@/features/game/hooks/useGameHistory";
+import { ONLINE_SETUP_HREF } from "@/features/game/setupRoutes";
 
 export function GamesClient() {
   const { games, isAuthenticated, isLoading, error, refresh } = useGameHistory();
+  const { openAccount } = useShellDialogs();
 
   return (
-    <PageShell>
-      <Container className="py-8 lg:py-12">
-        <section className="rounded-2xl border border-border-light bg-card p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-black text-text-primary">Game history</h1>
-              <p className="mt-1 text-sm text-text-muted">
-                Review your recent SuperChess games.
-              </p>
-            </div>
+    <main id="main" className="mx-auto w-full max-w-3xl px-4 py-8 lg:px-10 lg:py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-display font-semibold">Your games</h1>
+          <p className="mt-1 text-ink-muted">Your last 30 finished online games. Open one to replay it.</p>
+        </div>
+        {isAuthenticated ? (
+          <Button variant="quiet" onClick={() => void refresh()} disabled={isLoading}>
+            Refresh
+          </Button>
+        ) : null}
+      </div>
 
-            <button
-              type="button"
-              onClick={() => void refresh()}
-              disabled={!isAuthenticated || isLoading}
-              className="h-9 rounded-lg border border-border-light px-3 text-sm font-bold text-text-muted transition hover:bg-bg-light hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              Refresh
-            </button>
-          </div>
-
-          <div className="mt-5">
-            <GameHistoryTable
-              games={games}
-              isLoading={isLoading}
-              error={error}
-              emptyTitle={isAuthenticated ? "No games yet" : "Sign in to see history"}
-              emptyDescription={
-                isAuthenticated
-                  ? "Start a game to build your match history."
-                  : "Use the profile button to login or create an account."
-              }
-            />
-          </div>
-        </section>
-      </Container>
-    </PageShell>
+      <div className="mt-8">
+        <GameHistoryList
+          games={games}
+          isLoading={isLoading}
+          error={error}
+          empty={
+            isAuthenticated
+              ? {
+                  title: "No games yet",
+                  text: "Finish an online game and it shows up here. Bot games aren’t saved.",
+                  action: (
+                    <ButtonLink href={ONLINE_SETUP_HREF} variant="primary">
+                      Find an opponent
+                    </ButtonLink>
+                  ),
+                }
+              : {
+                  title: "Sign in to see your games",
+                  text: "Your games are saved to your account.",
+                  action: (
+                    <Button variant="primary" onClick={openAccount}>
+                      Sign in
+                    </Button>
+                  ),
+                }
+          }
+        />
+      </div>
+    </main>
   );
 }

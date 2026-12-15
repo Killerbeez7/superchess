@@ -160,6 +160,9 @@
 :root {
   --sc-board-selected: oklch(0.83 0.125 86);
   --sc-board-hint: oklch(0.21 0.02 70);
+  /* The colours of the Club pieces, for chips that stand for a side. */
+  --sc-side-white: oklch(0.95 0.015 85);
+  --sc-side-black: oklch(0.25 0.015 60);
   /* Check is a red square with a light inner ring: red alone disappears on dark squares. */
   --sc-board-check: oklch(0.54 0.175 28);
   --sc-board-check-ring: oklch(0.97 0.012 60);
@@ -214,6 +217,8 @@
   --color-warning: var(--sc-warning);
   --color-on-warning: var(--sc-on-warning);
   --color-focus: var(--sc-focus);
+  --color-side-white: var(--sc-side-white);
+  --color-side-black: var(--sc-side-black);
 
   --font-display: var(--sc-font-display);
   --font-text: var(--sc-font-text);

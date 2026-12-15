@@ -3,49 +3,60 @@ import { join } from "node:path";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  DEFAULT_PREFERENCES,
+  getPreferences,
+  setPreference,
+  STORAGE_KEY,
+  subscribeToPreferences,
+} from "@/features/preferences/preferences";
 import type { PieceType } from "@/types/game";
 
-import {
-  DEFAULT_PIECE_SET,
-  getPieceSet,
-  getPieceSrc,
-  PIECE_SETS,
-  setPieceSet,
-  subscribeToPieceSet,
-} from "./pieceSets";
+import { getPieceSrc, PIECE_SETS } from "./pieceSets";
 
 const TYPES: PieceType[] = ["king", "queen", "rook", "bishop", "knight", "pawn"];
 
-describe("piece sets", () => {
+describe("preferences", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.matchMedia ??= () => ({ matches: false }) as MediaQueryList;
   });
 
-  it("starts with the default set", () => {
-    expect(getPieceSet()).toBe(DEFAULT_PIECE_SET);
+  it("starts with the defaults", () => {
+    expect(getPreferences()).toEqual(DEFAULT_PREFERENCES);
   });
 
-  it("remembers the chosen set", () => {
-    setPieceSet("classic");
-    expect(getPieceSet()).toBe("classic");
+  it("remembers a change and applies the theme and board", () => {
+    setPreference("pieces", "classic");
+    setPreference("theme", "light");
+    setPreference("board", "moss");
+
+    expect(getPreferences()).toMatchObject({ pieces: "classic", theme: "light", board: "moss" });
+    expect(document.documentElement.dataset).toMatchObject({ theme: "light", board: "moss" });
   });
 
-  it("falls back to the default when the stored value is unknown", () => {
-    window.localStorage.setItem("superchess.piece-set", "glass");
-    expect(getPieceSet()).toBe(DEFAULT_PIECE_SET);
+  it("ignores stored values it does not know", () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ pieces: "glass", sound: "loud" }));
+    expect(getPreferences()).toEqual(DEFAULT_PREFERENCES);
+  });
+
+  it("returns the same object until something changes", () => {
+    expect(getPreferences()).toBe(getPreferences());
   });
 
   it("tells subscribers about a change until they leave", () => {
     const listener = vi.fn();
-    const unsubscribe = subscribeToPieceSet(listener);
+    const unsubscribe = subscribeToPreferences(listener);
 
-    setPieceSet("classic");
+    setPreference("sound", false);
     unsubscribe();
-    setPieceSet("club");
+    setPreference("sound", true);
 
     expect(listener).toHaveBeenCalledTimes(1);
   });
+});
 
+describe("piece sets", () => {
   it("has an image for every piece in every set", () => {
     for (const set of PIECE_SETS) {
       for (const type of TYPES) {

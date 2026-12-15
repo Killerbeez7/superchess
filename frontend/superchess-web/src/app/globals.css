@@ -1,225 +1,291 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./board.css";
+
+/* Board beside the panel: desktops, and tablets or phones held sideways. */
+@custom-variant wide {
+  @media (min-width: 64rem) {
+    @slot;
+  }
+  @media (min-width: 40rem) and (orientation: landscape) {
+    @slot;
+  }
+}
+/* Phones held sideways: too short for bars above and below the board. */
+@custom-variant phone-land (@media (orientation: landscape) and (max-height: 32rem));
 
 :root {
-  --background: #312e2b;
-  --foreground: #f5f5f4;
-
-  --app-background: #312e2b;
-  --sidebar-background: #262421;
-  --panel-background: #1f1e1b;
-
-  --bg-light: #343434;
-  --bg-muted: #292929;
-  --bg-dark: #1a1a1a;
-  --bg-hover: #3f3f3f;
-  --bg-inset: #121212;
-  /* --bg-light: #3a352d;
-  --bg-muted: #2b2925;
-  --bg-dark: #171614;
-  --bg-hover: #4a4338;
-  --bg-inset: #11100e; */
-
-  --card-background: #262421;
-  --card-muted-background: #1f1e1b;
-  --card-hover-background: #24231f;
-  --card-header-background: rgba(0, 0, 0, 0.12);
-  --icon-muted-background: #302e2b;
-  --scrollbar-track: #1f1e1b;
-  --scrollbar-thumb: #706d68;
-  --scrollbar-thumb-hover: #969490;
-
-  --app-border: rgba(255, 255, 255, 0.08);
-  --border-light: rgba(255, 255, 255, 0.08);
-  --border-medium: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.22);
-
-  --primary-green: #81b64c;
-  --primary-green-hover: #95c85a;
-  --accent: #81b64c;
-  --accent-hover: #95c85a;
-  --accent-muted: rgba(129, 182, 76, 0.25);
-  --accent-soft: rgba(129, 182, 76, 0.35);
-
-  --text-primary: #f5f5f4;
-  --text-muted: #b8b8b8;
-  --text-subtle: #777;
-  --text-inverse: #1f1e1b;
-
-  --board-light: #d8c6a3;
-  --board-dark: #7b5f3f;
-  --board-coordinate: rgba(43, 32, 20, 0.62);
-  --board-last-move: rgba(253, 224, 71, 0.35);
-  --board-selected: rgba(253, 224, 71, 0.45);
-  --board-candidate: rgba(0, 0, 0, 0.25);
-  --board-capture: rgba(0, 0, 0, 0.25);
+  --sc-topbar: 3.5rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-app: var(--app-background);
-  --color-sidebar: var(--sidebar-background);
-  --color-panel: var(--panel-background);
-
-  --color-bg-light: var(--bg-light);
-  --color-bg-muted: var(--bg-muted);
-  --color-bg-dark: var(--bg-dark);
-  --color-bg-hover: var(--bg-hover);
-  --color-bg-inset: var(--bg-inset);
-
-  --color-card: var(--card-background);
-  --color-card-muted: var(--card-muted-background);
-  --color-card-hover: var(--card-hover-background);
-  --color-card-header: var(--card-header-background);
-  --color-icon-muted: var(--icon-muted-background);
-
-  --color-app-border: var(--app-border);
-  --color-border-light: var(--border-light);
-  --color-border-medium: var(--border-medium);
-  --color-border-strong: var(--border-strong);
-
-  --color-primary-green: var(--primary-green);
-  --color-primary-green-hover: var(--primary-green-hover);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-muted: var(--accent-muted);
-  --color-accent-soft: var(--accent-soft);
-
-  --color-text-primary: var(--text-primary);
-  --color-text-muted: var(--text-muted);
-  --color-text-subtle: var(--text-subtle);
-  --color-text-inverse: var(--text-inverse);
-
-  --color-board-light: var(--board-light);
-  --color-board-dark: var(--board-dark);
-  --color-board-coordinate: var(--board-coordinate);
-  --color-board-last-move: var(--board-last-move);
-  --color-board-selected: var(--board-selected);
-  --color-board-candidate: var(--board-candidate);
-  --color-board-capture: var(--board-capture);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  background: var(--sc-canvas);
+  color: var(--sc-ink);
+  font-family: var(--sc-font-text);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--sc-raised-hover) transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-html,
-body {
-  overscroll-behavior-y: contain;
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
-@keyframes game-start-overlay-top {
-  0%,
-  58% {
-    opacity: 1;
-    transform: translateY(0) scaleY(1);
-  }
+p {
+  text-wrap: pretty;
+}
 
-  100% {
+::selection {
+  background: var(--sc-brass);
+  color: var(--sc-on-brass);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sc-focus);
+  outline-offset: 2px;
+}
+
+/* Pressable things answer the finger: 97% for 120ms, released quickly. */
+.press {
+  transition:
+    transform var(--sc-press) var(--sc-ease-out),
+    background-color var(--sc-hover) ease,
+    border-color var(--sc-hover) ease,
+    color var(--sc-hover) ease;
+}
+
+.press:active:not(:disabled, [aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+/* Each route fades in. Frequent, so short and with very little travel. */
+.page-enter {
+  animation: page-enter var(--sc-enter) var(--sc-ease-out) backwards;
+}
+
+@keyframes page-enter {
+  from {
     opacity: 0;
-    transform: translateY(50%) scaleY(0.05);
+    transform: translateY(calc(var(--sc-shift) / 2));
   }
 }
 
-@keyframes game-start-overlay-bottom {
-  0%,
-  58% {
-    opacity: 1;
-    transform: translateY(0) scaleY(1);
-  }
+/* Something new in a list, a status line, a result. */
+.rise {
+  transition:
+    opacity var(--sc-enter) ease,
+    transform var(--sc-enter) var(--sc-ease-out);
 
-  100% {
+  @starting-style {
     opacity: 0;
-    transform: translateY(-50%) scaleY(0.05);
+    transform: translateY(var(--sc-shift));
   }
 }
 
-@keyframes game-start-overlay-content {
-  0% {
+/* Dialogs: native <dialog>, centred, from 96% size. Sheets rise from the bottom on phones. */
+.sc-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  border-radius: 1rem;
+  box-shadow: var(--sc-shadow-dialog);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--sc-exit) ease,
+    transform var(--sc-exit) var(--sc-ease-out),
+    overlay var(--sc-exit) allow-discrete,
+    display var(--sc-exit) allow-discrete;
+}
+
+.sc-dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--sc-dialog);
+
+  @starting-style {
     opacity: 0;
     transform: scale(0.96);
   }
+}
 
-  16%,
-  58% {
-    opacity: 1;
-    transform: scale(1);
-  }
+.sc-dialog::backdrop {
+  background: var(--sc-scrim);
+  opacity: 0;
+  transition:
+    opacity var(--sc-exit) ease,
+    overlay var(--sc-exit) allow-discrete,
+    display var(--sc-exit) allow-discrete;
+}
 
-  100% {
+.sc-dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--sc-dialog);
+
+  @starting-style {
     opacity: 0;
-    transform: scale(0.98);
   }
 }
 
-.game-start-overlay-top {
-  animation: game-start-overlay-top 1500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  transform-origin: bottom;
-  will-change: opacity, transform;
+@media (max-width: 39.99rem) {
+  .sc-dialog[data-variant="sheet"] {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 1rem 1rem 0 0;
+    transform: translateY(100%);
+    opacity: 1;
+    padding-bottom: env(safe-area-inset-bottom);
+    transition:
+      transform var(--sc-exit) var(--sc-ease-drawer),
+      overlay var(--sc-exit) allow-discrete,
+      display var(--sc-exit) allow-discrete;
+  }
+
+  .sc-dialog[data-variant="sheet"][open] {
+    transform: none;
+    transition-duration: var(--sc-spring-sheet-time);
+    transition-timing-function: var(--sc-spring-sheet);
+
+    @starting-style {
+      transform: translateY(100%);
+    }
+  }
 }
 
-.game-start-overlay-bottom {
-  animation: game-start-overlay-bottom 1500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  transform-origin: top;
-  will-change: opacity, transform;
+/* Toasts: Sonner's timing. In from the bottom edge, out the same way, faster. */
+.sc-toast {
+  transition:
+    transform var(--sc-toast) ease,
+    opacity var(--sc-toast) ease;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(100%);
+  }
 }
 
-.game-start-overlay-content {
-  animation: game-start-overlay-content 1500ms ease-out forwards;
-  will-change: opacity, transform;
-}
-
-.superchess-scrollbar {
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-  scrollbar-width: thin;
-}
-
-.superchess-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.superchess-scrollbar::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-
-.superchess-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border-radius: 999px;
-}
-
-.superchess-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--scrollbar-thumb-hover);
-}
-
-.sidebar-play-flyout {
-  pointer-events: none;
+.sc-toast[data-leaving] {
   opacity: 0;
-  transform: translateX(-4px);
-  transform-origin: left top;
-  transition: opacity 140ms ease-out, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  transform: translateY(100%);
+  transition-duration: 200ms;
 }
 
-.sidebar-play-menu-row {
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 130ms ease-out, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: 0ms;
+@media (prefers-reduced-motion: reduce) {
+  .sc-dialog,
+  .sc-dialog[data-variant="sheet"],
+  .sc-toast,
+  .sc-toast[data-leaving] {
+    transform: none !important;
+  }
 }
 
-.group\/play:hover .sidebar-play-flyout {
-  pointer-events: auto;
-  opacity: 1;
-  transform: translateX(0);
+/* Skeleton rows while something loads. */
+.skeleton {
+  border-radius: 0.375rem;
+  background: var(--sc-raised);
+  animation: skeleton 1.4s ease-in-out infinite;
 }
 
-.group\/play:hover .sidebar-play-menu-row {
-  opacity: 1;
-  transform: translateX(0);
-  transition-delay: var(--row-delay, 70ms);
+@keyframes skeleton {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/*
+ * Board screens: opponent, board, you, and a panel.
+ * Phone upright: stacked. Wide: panel beside the board. Phone sideways: board at full height.
+ */
+.game-layout {
+  --bars: 6.5rem;
+  display: grid;
+  grid-template-areas: "opp" "board" "you" "panel";
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  width: 100%;
+  max-width: max(20rem, calc(100dvh - 25rem));
+  margin-inline: auto;
+  padding: 0.5rem 0.5rem 1rem;
+}
+
+.game-layout > [data-area="opp"] { grid-area: opp; }
+.game-layout > [data-area="board"] { grid-area: board; }
+.game-layout > [data-area="you"] { grid-area: you; }
+.game-layout > [data-area="panel"] { grid-area: panel; position: relative; }
+
+@media (min-width: 40rem) and (orientation: landscape), (min-width: 64rem) {
+  .game-layout {
+    --board: calc(100dvh - var(--sc-topbar) - var(--bars) - 3rem);
+    grid-template-areas: "opp panel" "board panel" "you panel";
+    /* The board gets what the height allows, but always leaves the panel its minimum. */
+    grid-template-columns: min(var(--board), calc(100% - 18rem)) minmax(17rem, 23.75rem);
+    grid-template-rows: auto auto auto;
+    max-width: none;
+    width: auto;
+    justify-content: center;
+    align-content: center;
+    min-height: calc(100dvh - var(--sc-topbar));
+    padding: 1rem;
+  }
+
+  /* The panel takes the board's height and scrolls inside it, never the reverse. */
+  .game-layout > [data-area="panel"] > * {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .game-layout {
+    --board: calc(100dvh - var(--bars) - 4rem);
+    grid-template-columns: min(var(--board), calc(100% - 19rem)) minmax(17rem, 23.75rem);
+    min-height: 100dvh;
+    gap: 0.5rem 1.5rem;
+    padding: 1.5rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .game-layout {
+    --board: calc(100dvh - 1rem);
+    grid-template-areas: "board opp" "board panel" "board you";
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 100dvh;
+    padding: 0.5rem;
+    gap: 0.25rem 0.75rem;
+  }
+}
+
+/* Setup and lobby screens: on phones only the panel shows, with no empty board above it. */
+@media not ((min-width: 40rem) and (orientation: landscape)) {
+  @media (max-width: 63.99rem) {
+    .game-layout[data-preview] {
+      max-width: 36rem;
+      gap: 0;
+    }
+
+    .game-layout[data-preview] > :not([data-area="panel"]) {
+      display: none;
+    }
+  }
 }

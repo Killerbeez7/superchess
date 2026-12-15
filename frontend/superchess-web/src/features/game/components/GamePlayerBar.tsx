@@ -3,83 +3,56 @@ import clsx from "clsx";
 
 import type { PieceColor } from "@/types/game";
 
-const timerStateClasses = {
-  active: "bg-[#f5f5f4] text-[#1f1e1b] ring-1 ring-white/10",
-  inactive: "bg-[#1f1e1b] text-[#b8b8b8] ring-1 ring-white/[0.08]",
-  low: "bg-[#d97706] text-white ring-1 ring-orange-300/30",
-  critical: "bg-[#b91c1c] text-white ring-1 ring-red-300/30",
-  expired: "bg-[#3f1d1d] text-red-100 ring-1 ring-red-500/35",
-};
+import { Clock } from "./Clock";
 
 type GamePlayerBarProps = {
   name: string;
   color: PieceColor;
-  timer: string;
+  detail?: string;
+  timer?: string;
   timeRemainingMs?: number;
   isActive: boolean;
+  isYou?: boolean;
   action?: ReactNode;
+  /** Plays a short entrance when the game starts. */
+  entering?: boolean;
+  className?: string;
 };
-
-function getTimerStateClass({
-  isActive,
-  timeRemainingMs,
-}: {
-  isActive: boolean;
-  timeRemainingMs?: number;
-}) {
-  if (typeof timeRemainingMs === "number" && timeRemainingMs <= 0) {
-    return timerStateClasses.expired;
-  }
-
-  if (typeof timeRemainingMs === "number" && timeRemainingMs <= 10_000) {
-    return timerStateClasses.critical;
-  }
-
-  if (typeof timeRemainingMs === "number" && timeRemainingMs <= 30_000) {
-    return timerStateClasses.low;
-  }
-
-  return isActive ? timerStateClasses.active : timerStateClasses.inactive;
-}
 
 export function GamePlayerBar({
   name,
   color,
-  timer,
+  detail,
   timeRemainingMs,
   isActive,
+  isYou = false,
   action,
+  entering = false,
+  className,
 }: GamePlayerBarProps) {
-  const timerClassName = clsx(
-    "box-border flex h-10 min-w-[88px] items-center justify-center rounded-sm px-3 text-center font-mono text-lg font-bold tabular-nums transition",
-    getTimerStateClass({ isActive, timeRemainingMs })
-  );
-
   return (
-    <section className="flex h-12 w-full items-center justify-between gap-3 py-1">
-      <div className="flex min-w-0 items-center gap-2">
-        <span
-          className={clsx(
-            "grid h-8 w-8 shrink-0 place-items-center rounded-sm text-[11px] font-bold ring-1 ring-white/8",
-            color === "white"
-              ? "bg-[#f5f5f4] text-[#1f1e1b]"
-              : "bg-[#1f1e1b] text-[#f5f5f4]"
-          )}
-        >
-          {color === "white" ? "W" : "B"}
-        </span>
-
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold leading-5 text-[#f5f5f4]">
-            {name}
-          </p>
-        </div>
+    <section
+      aria-label={`${name}, ${color}`}
+      className={clsx("flex min-h-12 w-full items-center gap-3", entering && "page-enter", className)}
+    >
+      <span
+        aria-hidden
+        className={clsx(
+          "h-8 w-3 shrink-0 rounded-[4px] border border-line-control",
+          color === "white" ? "bg-side-white" : "bg-side-black"
+        )}
+      />
+      <div className="min-w-0">
+        <p className="truncate text-lead leading-6 font-semibold">{name}</p>
+        <p className="truncate text-small text-ink-muted">{detail ?? (color === "white" ? "White" : "Black")}</p>
       </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        {action}
-        <div className={timerClassName}>{timer}</div>
-      </div>
+      {action}
+      <Clock
+        timeRemainingMs={timeRemainingMs}
+        running={isActive}
+        announce={isYou}
+        label={`${name}'s clock`}
+      />
     </section>
   );
 }

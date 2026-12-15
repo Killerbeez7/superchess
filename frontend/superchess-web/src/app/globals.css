@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./board.css";
+@import "./scene.css";
 
 /* Board beside the panel: desktops, and tablets or phones held sideways. */
 @custom-variant wide {

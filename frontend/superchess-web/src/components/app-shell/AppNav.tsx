@@ -20,8 +20,10 @@ const LINKS: { href: string; label: string; icon: ReactNode; match: (path: strin
 
 const itemClass = (active: boolean) =>
   clsx(
-    "press flex min-h-11 items-center gap-3 rounded-control px-3 font-medium",
-    active ? "bg-raised font-semibold text-ink" : "text-ink-muted hover:bg-raised hover:text-ink"
+    "press relative flex min-h-11 items-center gap-3 rounded-control px-3 font-medium",
+    active
+      ? "bg-raised font-semibold text-ink before:absolute before:inset-y-2.5 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-brass"
+      : "text-ink-muted hover:bg-raised hover:text-ink"
   );
 
 const iconButton =
@@ -42,7 +44,7 @@ export function AppNav() {
       {/* Side rail on desktops. */}
       <nav
         aria-label="Main"
-        className="fixed inset-y-0 left-0 z-nav hidden w-[var(--sc-nav)] flex-col bg-surface px-3 py-5 lg:flex"
+        className="fixed inset-y-0 left-0 z-nav hidden w-[var(--sc-nav)] flex-col border-r border-line bg-well/88 px-3 py-5 backdrop-blur-md lg:flex"
       >
         <Link href="/" aria-label="SuperChess home" className="mb-7 rounded-control px-2 py-1">
           <Logo />
@@ -84,7 +86,7 @@ export function AppNav() {
       {/* Top bar on phones and tablets, a narrow rail on phones held sideways. */}
       <header
         className={clsx(
-          "sticky top-0 z-nav flex h-[var(--sc-topbar)] items-center gap-1 bg-surface px-2 lg:hidden",
+          "sticky top-0 z-nav flex h-[var(--sc-topbar)] items-center gap-1 border-b border-line bg-well/88 px-2 backdrop-blur-md lg:hidden phone-land:border-r phone-land:border-b-0",
           "phone-land:fixed phone-land:inset-y-0 phone-land:left-0 phone-land:h-auto phone-land:w-16 phone-land:flex-col phone-land:py-2"
         )}
       >

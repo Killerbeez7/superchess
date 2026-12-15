@@ -87,7 +87,7 @@ export function ChoiceGroup<T extends string>({
                 choice.disabled
                   ? "cursor-not-allowed border-line text-ink-faint"
                   : selected
-                    ? "cursor-pointer border-green bg-green text-on-green"
+                    ? "cursor-pointer border-brass bg-brass-soft text-ink shadow-glow-gold"
                     : "cursor-pointer border-line-control hover:bg-raised"
               )}
             >
@@ -107,7 +107,7 @@ export function ChoiceGroup<T extends string>({
                   <span
                     className={clsx(
                       "block text-small",
-                      selected ? "text-on-green/80" : "text-ink-muted"
+                      "text-ink-muted"
                     )}
                   >
                     {choice.description}

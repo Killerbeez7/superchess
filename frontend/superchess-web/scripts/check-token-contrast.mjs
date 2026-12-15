@@ -43,7 +43,7 @@ const ratio = (a, b) => {
 const root = block(":root");
 const themes = { dark: root, light: { ...root, ...block('[data-theme="light"]') } };
 const boards = Object.fromEntries(
-  ["walnut", "slate", "moss"].map((n) => [n, { ...root, ...block(`[data-board="${n}"]`) }])
+  ["arena", "walnut", "slate", "moss"].map((n) => [n, { ...root, ...block(`[data-board="${n}"]`) }])
 );
 
 const uiPairs = [

@@ -1,7 +1,7 @@
 import { DEFAULT_PIECE_SET, PIECE_SETS, type PieceSetId } from "@/features/game/pieces/pieceSets";
 
 export type ThemePreference = "system" | "dark" | "light";
-export type BoardTheme = "walnut" | "slate" | "moss";
+export type BoardTheme = "arena" | "walnut" | "slate" | "moss";
 
 export type Preferences = {
   theme: ThemePreference;
@@ -14,7 +14,7 @@ export type Preferences = {
 
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: "dark",
-  board: "walnut",
+  board: "arena",
   pieces: DEFAULT_PIECE_SET,
   coordinates: true,
   moveHints: true,
@@ -28,6 +28,7 @@ export const THEME_OPTIONS: { id: ThemePreference; label: string }[] = [
 ];
 
 export const BOARD_OPTIONS: { id: BoardTheme; label: string }[] = [
+  { id: "arena", label: "Arena" },
   { id: "walnut", label: "Walnut" },
   { id: "slate", label: "Slate" },
   { id: "moss", label: "Moss" },
@@ -133,4 +134,4 @@ export function applyPreferences(preferences: Preferences) {
  */
 export const PREFERENCES_BOOT_SCRIPT = `(function(){try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(
   STORAGE_KEY
-)})||"{}");var t=p.theme||"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(p.board==="slate"||p.board==="moss")document.documentElement.dataset.board=p.board}catch(e){}})()`;
+)})||"{}");var t=p.theme||"dark";if(t==="system")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(p.board==="walnut"||p.board==="slate"||p.board==="moss")document.documentElement.dataset.board=p.board}catch(e){}})()`;

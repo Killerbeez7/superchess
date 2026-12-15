@@ -26,6 +26,7 @@ export function useShellDialogs() {
 }
 
 const BOARD_SWATCH: Record<string, [string, string]> = {
+  arena: ["oklch(0.86 0.032 92)", "oklch(0.52 0.072 128)"],
   walnut: ["oklch(0.845 0.045 82)", "oklch(0.53 0.06 64)"],
   slate: ["oklch(0.86 0.014 235)", "oklch(0.535 0.032 242)"],
   moss: ["oklch(0.875 0.033 108)", "oklch(0.53 0.055 138)"],

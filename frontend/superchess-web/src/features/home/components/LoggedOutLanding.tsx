@@ -30,8 +30,9 @@ export function LoggedOutLanding() {
   return (
     <main id="main" className="mx-auto w-full max-w-6xl px-4 py-10 lg:px-10 lg:py-16">
       <section className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16">
-        <div>
-          <h1 className="font-display text-hero font-semibold tracking-[-0.02em]">
+        <div className="sc-on-scene">
+          <p className="sc-eyebrow">Online chess, played as a battle</p>
+          <h1 className="mt-3 font-display text-hero font-semibold tracking-[-0.02em] [text-wrap:balance]">
             Chess that starts familiar, then refuses to stay predictable.
           </h1>
           <p className="mt-5 max-w-[52ch] text-lead text-ink-muted">
@@ -52,7 +53,7 @@ export function LoggedOutLanding() {
         </div>
       </section>
 
-      <section className="mt-20 grid gap-12 border-t border-line pt-10 md:grid-cols-2" aria-label="What you can do">
+      <section className="sc-stone mt-20 grid gap-12 rounded-panel p-6 md:grid-cols-2 lg:p-10" aria-label="What you can do">
         <div>
           <h2 className="font-display text-title font-semibold">Playable today</h2>
           <dl className="mt-4 grid gap-4">

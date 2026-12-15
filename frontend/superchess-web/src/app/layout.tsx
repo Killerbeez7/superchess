@@ -43,7 +43,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
-      data-board="walnut"
+      data-board="arena"
       suppressHydrationWarning
       className={`${besley.variable} ${hanken.variable}`}
     >

@@ -38,10 +38,13 @@ export function GamePlayerBar({
       <span
         aria-hidden
         className={clsx(
-          "h-8 w-3 shrink-0 rounded-[4px] border border-line-control",
-          color === "white" ? "bg-side-white" : "bg-side-black"
+          "grid size-10 shrink-0 place-items-center rounded-full font-display text-lead font-bold transition-shadow duration-300",
+          color === "white" ? "bg-side-white text-[oklch(0.25_0.015_60)]" : "bg-side-black text-side-white",
+          isActive ? "shadow-glow-gold" : "shadow-[0_0_0_1px_var(--sc-line-control)]"
         )}
-      />
+      >
+        {name.trim().charAt(0).toUpperCase() || "?"}
+      </span>
       <div className="min-w-0">
         <p className="truncate text-lead leading-6 font-semibold">{name}</p>
         <p className="truncate text-small text-ink-muted">{detail ?? (color === "white" ? "White" : "Black")}</p>

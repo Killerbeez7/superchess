@@ -22,7 +22,7 @@ export function GameLayout({ top, board, bottom, panel, label }: GameLayoutProps
 
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`flex min-h-0 flex-col overflow-hidden rounded-panel bg-surface ${className}`}>
+    <section className={`flex min-h-0 flex-col overflow-hidden rounded-panel sc-stone ${className}`}>
       {children}
     </section>
   );

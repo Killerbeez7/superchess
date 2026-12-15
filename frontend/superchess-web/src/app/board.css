@@ -5,7 +5,8 @@
   aspect-ratio: 1;
   width: 100%;
   overflow: hidden;
-  border-radius: 0.25rem;
+  border-radius: 3px;
+  box-shadow: var(--sc-shadow-board);
   container-type: inline-size;
   background: var(--sc-board-dark);
   user-select: none;

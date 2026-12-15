@@ -52,7 +52,7 @@ Decisions:
 
 The name SuperChess.
 
-The original look: warm charcoal, green and a walnut board, matte rather than shiny. The owner chose to keep it, with only a slight colour adjustment, after seeing three bolder alternatives (December 2026). Type, spacing, structure, motion, logo, pieces and artwork are open.
+A battleground, taken from the original SuperChess paintings (in `design/art-source`): ruined towers, gold light, embers, worn stone, and small glowing green touches. The owner asked for this direction on 15 December 2026, after the first redesign kept a plainer charcoal, green and walnut look. Green still marks actions; gold marks what is live or chosen.
 
 ## Evidence on Hand
 

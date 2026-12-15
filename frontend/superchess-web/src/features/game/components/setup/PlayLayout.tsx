@@ -55,7 +55,7 @@ export function PlayTabs({ current }: { current: string }) {
           href={tab.href}
           aria-current={tab.href === current ? "page" : undefined}
           className={clsx(
-            "press grid min-h-10 place-items-center rounded-[6px] px-2 text-center font-semibold",
+            "press grid min-h-10 pointer-coarse:min-h-11 place-items-center rounded-[6px] px-2 text-center font-semibold",
             tab.href === current ? "bg-raised text-ink" : "text-ink-muted hover:text-ink"
           )}
         >

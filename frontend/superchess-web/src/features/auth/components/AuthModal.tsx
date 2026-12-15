@@ -54,7 +54,7 @@ export function AuthModal({ isOpen, onClose, initialMode = "login", onAuthentica
             aria-selected={mode === tab.id}
             onClick={() => setMode(tab.id)}
             className={clsx(
-              "relative min-h-10 rounded-[6px] font-semibold transition-colors duration-150",
+              "relative min-h-10 pointer-coarse:min-h-11 rounded-[6px] font-semibold transition-colors duration-150",
               mode === tab.id ? "text-ink" : "text-ink-muted hover:text-ink"
             )}
           >

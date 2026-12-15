@@ -139,7 +139,11 @@ export function usePieceDrag({
         hovered: null,
       };
 
-      event.currentTarget.setPointerCapture(event.pointerId);
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // The pointer can already be gone (a very quick tap). Moves still work without capture.
+      }
     },
     [enabled, perspective, position, onPiecePress, canDrag]
   );

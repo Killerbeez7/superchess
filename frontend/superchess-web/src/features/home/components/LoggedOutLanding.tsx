@@ -14,7 +14,7 @@ const TODAY = [
 ];
 
 const NEXT = [
-  ["Battlegrounds", "Arena rules for when standard chess is not enough."],
+  ["Battlegrounds", "Arena rules that go beyond standard chess."],
   ["Special events", "Rules that change for a limited time."],
 ];
 

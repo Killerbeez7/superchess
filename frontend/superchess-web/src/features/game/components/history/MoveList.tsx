@@ -48,7 +48,7 @@ export function MoveList({ moves, viewing, onSelect, strip = false, emptyText = 
         aria-label={`${entry[0].color === "white" ? "White" : "Black"}: ${entry[0].spoken}`}
         onClick={() => onSelect?.(entry[1])}
         className={clsx(
-          "rise min-h-9 justify-self-start rounded-control px-3 font-medium whitespace-nowrap transition-colors duration-150",
+          "rise min-h-9 pointer-coarse:min-h-11 justify-self-start rounded-control px-3 font-medium whitespace-nowrap transition-colors duration-150",
           entry[1] === current ? "bg-brass-soft font-semibold" : "hover:bg-raised"
         )}
       >

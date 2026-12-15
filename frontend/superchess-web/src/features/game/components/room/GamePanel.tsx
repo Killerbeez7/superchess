@@ -98,7 +98,7 @@ export function GamePanel({ status, statusActions, moves, viewing, canReview, on
             <button
               type="button"
               onClick={() => onView(null)}
-              className="press ml-auto min-h-10 rounded-control px-3 font-semibold text-green-ink hover:bg-raised"
+              className="press ml-auto min-h-10 pointer-coarse:min-h-11 rounded-control px-3 font-semibold text-green-ink hover:bg-raised"
             >
               Back to live
             </button>

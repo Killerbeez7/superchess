@@ -101,5 +101,7 @@ for (const [group, sets, pairs] of [["theme", themes, uiPairs], ["board", boards
 for (const [key, [value, pair]] of Object.entries(lowest)) {
   console.log(`${key}: lowest ${value.toFixed(2)} (${pair})`);
 }
-console.log(failed ? `${failed} pairs fail` : "All pairs pass");
+let total = 0;
+for (const [, sets, pairs] of [["theme", themes, uiPairs], ["board", boards, boardPairs]]) total += Object.keys(sets).length * pairs.length;
+console.log(failed ? `${failed} of ${total} pairs fail` : `All ${total} pairs pass`);
 process.exit(failed ? 1 : 0);

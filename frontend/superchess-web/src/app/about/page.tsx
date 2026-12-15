@@ -13,7 +13,7 @@ const NOW = [
 ];
 
 const NEXT = [
-  ["Battlegrounds", "Arena rules for when standard chess stops being enough."],
+  ["Battlegrounds", "Arena rules that go beyond standard chess."],
   ["Special events", "Rules that change for a limited time."],
   ["New pieces", "Pieces that move in ways the old ones can’t."],
 ];

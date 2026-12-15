@@ -71,7 +71,7 @@ export function Toaster() {
           {t.action ? (
             <button
               type="button"
-              className="press min-h-10 shrink-0 rounded-control px-3 font-semibold text-green-ink hover:bg-raised-hover"
+              className="press min-h-10 pointer-coarse:min-h-11 shrink-0 rounded-control px-3 font-semibold text-green-ink hover:bg-raised-hover"
               onClick={() => {
                 t.action?.onClick();
                 dismissToast(t.id);
@@ -83,7 +83,7 @@ export function Toaster() {
           <button
             type="button"
             aria-label="Dismiss"
-            className="press grid size-10 shrink-0 place-items-center rounded-control text-ink-muted hover:bg-raised-hover hover:text-ink"
+            className="press grid size-10 pointer-coarse:size-11 shrink-0 place-items-center rounded-control text-ink-muted hover:bg-raised-hover hover:text-ink"
             onClick={() => dismissToast(t.id)}
           >
             <svg viewBox="0 0 20 20" className="size-4" aria-hidden>

@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { AuthModal } from "@/features/auth/components/AuthModal";
 import type { AuthMode } from "@/features/auth/components/AuthModal";
 import { AmbientBoard } from "@/features/home/components/AmbientBoard";
@@ -11,6 +11,7 @@ const MODES: { label: string; soon?: boolean }[] = [
   { label: "Quick match" },
   { label: "Private rooms" },
   { label: "Bot practice" },
+  { label: "Two players, one device" },
   { label: "Battlegrounds", soon: true },
 ];
 
@@ -31,13 +32,13 @@ export function LoggedOutLanding() {
           <h1 className="mt-4 font-display text-hero font-semibold tracking-[-0.02em] [text-wrap:balance]">
             Every game is a battle.
           </h1>
-          <p className="mt-5 max-w-[40ch] text-lead text-ink-muted">Timed games against real players or a bot.</p>
+          <p className="mt-5 max-w-[40ch] text-lead text-ink-muted">Play the bot or a friend right now. No account needed.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button variant="primary" onClick={() => openAuth("register")}>
-              Create a free account
-            </Button>
+            <ButtonLink href="/play/ai" variant="primary">
+              Play now
+            </ButtonLink>
             <Button variant="secondary" onClick={() => openAuth("login")}>
-              Sign in
+              Sign in to play online
             </Button>
           </div>
           <ul className="mt-12 flex flex-wrap gap-x-5 gap-y-2 text-small font-semibold text-ink-muted" aria-label="Modes">

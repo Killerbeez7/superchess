@@ -31,7 +31,8 @@ Chess that starts familiar, then refuses to stay predictable. Standard rules now
 
 Works today:
 - Email accounts; playing requires signing in
-- Quick match, invite rooms, open-games lobby, bot games at three levels, choice of colour against the bot
+- Quick match, invite rooms and the open-games lobby, which need the server and an account
+- Offline games, which need neither: the bot at three levels with a choice of colour, or two players sharing one device. They run in the browser (`src/features/offline`; rules from chess.js, the bot ported from the server's) and are kept in the tab, not saved to history. Added December 2026, when the hosted server went offline
 - Time controls: 1+0, 1+1, 2+1, 3+0, 3+2, 5+0, 10+0, 15+10, 30+0
 - Checkmate, stalemate and timeout endings
 - Match history and win/draw/loss totals for online games only (bot games are excluded by the server)
@@ -40,7 +41,7 @@ Works today:
 Not supported by the backend, so the interface must not offer them as working: resign, draw offers, rematch, premoves, cancelling a waiting room, rated games, training, stats pages, rankings, spectating, accuracy analysis.
 
 Constraints:
-- Redesign work is presentation only. Game rules, move validation, bot and multiplayer code stay unchanged.
+- Redesign work is presentation only. The server's game rules, move validation, bot and multiplayer code stay unchanged; the offline games carry their own copy of the rules and the bot.
 - Stack: Next.js 16, React 19, TypeScript, Tailwind CSS 4, SignalR, Howler.
 - The moves API returns from-square, to-square and colour. It does not return the promotion piece.
 

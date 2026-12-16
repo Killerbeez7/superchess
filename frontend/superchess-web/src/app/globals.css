@@ -101,7 +101,10 @@ p {
   background: var(--sc-surface);
   color: var(--sc-ink);
   border-radius: 1rem;
-  box-shadow: var(--sc-shadow-dialog);
+  box-shadow:
+    inset 0 1px 0 oklch(0.62 0.09 80 / 0.18),
+    0 0 0 1px var(--sc-line-gold),
+    var(--sc-shadow-dialog);
   opacity: 0;
   transform: scale(0.96);
   transition:

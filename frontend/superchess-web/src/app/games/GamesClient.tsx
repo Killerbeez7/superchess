@@ -13,8 +13,9 @@ export function GamesClient() {
   return (
     <main id="main" className="mx-auto w-full max-w-3xl px-4 py-8 lg:px-10 lg:py-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-display font-semibold">Your games</h1>
+        <div className="sc-on-scene">
+          <p className="sc-eyebrow">Your record</p>
+          <h1 className="mt-2 font-display text-display font-semibold">Your games</h1>
           <p className="mt-1 text-ink-muted">Your last 30 finished online games. Open one to replay it.</p>
         </div>
         {isAuthenticated ? (
@@ -24,7 +25,7 @@ export function GamesClient() {
         ) : null}
       </div>
 
-      <div className="mt-8">
+      <div className="sc-stone mt-8 rounded-panel p-5 lg:p-6">
         <GameHistoryList
           games={games}
           isLoading={isLoading}

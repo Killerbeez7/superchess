@@ -48,15 +48,16 @@ const TABS = [
 
 export function PlayTabs({ current }: { current: string }) {
   return (
-    <nav aria-label="Play" className="grid grid-cols-3 gap-1 rounded-control bg-well p-1">
+    <nav aria-label="Play" className="grid grid-cols-3 border-b border-line">
       {TABS.map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
           aria-current={tab.href === current ? "page" : undefined}
           className={clsx(
-            "press grid min-h-10 pointer-coarse:min-h-11 place-items-center rounded-[6px] px-2 text-center font-semibold",
-            tab.href === current ? "bg-raised text-ink" : "text-ink-muted hover:text-ink"
+            "press relative grid min-h-11 place-items-center px-2 text-center text-small font-bold tracking-[0.14em] uppercase transition-colors duration-150",
+            "after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors after:duration-200",
+            tab.href === current ? "text-brass-ink after:bg-brass" : "text-ink-muted hover:text-ink after:bg-transparent"
           )}
         >
           {tab.label}

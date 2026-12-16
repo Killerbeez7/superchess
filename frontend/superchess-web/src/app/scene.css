@@ -145,14 +145,19 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--sc-brass);
-}
-
-[data-theme="light"] .sc-eyebrow {
-  color: oklch(0.5 0.09 75);
+  color: var(--sc-brass-ink);
 }
 
 /* Text placed straight on a scene: a soft shade behind it, for the bright patches of the painting. */
 .sc-on-scene {
   text-shadow: 0 1px 14px oklch(0.1 0.01 60 / 0.85), 0 0 2px oklch(0.1 0.01 60 / 0.6);
+}
+
+/* An engraved rule under a panel heading: gold in the middle, fading out at the ends. */
+.sc-engraved::after {
+  content: "";
+  position: absolute;
+  inset: auto 1.5rem 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--sc-line-gold), transparent);
 }

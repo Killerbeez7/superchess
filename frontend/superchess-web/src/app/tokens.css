@@ -38,6 +38,7 @@
 
   /* Gold: where the battle is. Current move, running clock, winner. */
   --sc-brass: oklch(0.82 0.12 82);
+  --sc-brass-ink: oklch(0.84 0.12 84);
   --sc-brass-soft: oklch(0.33 0.055 78);
   --sc-on-brass: oklch(0.2 0.03 78);
 
@@ -124,6 +125,7 @@
   --sc-green-soft: oklch(0.9 0.05 132);
   --sc-green-ink: oklch(0.43 0.095 134);
   --sc-brass: oklch(0.77 0.1 82);
+  --sc-brass-ink: oklch(0.47 0.09 72);
   --sc-brass-soft: oklch(0.9 0.045 84);
   --sc-danger-soft: oklch(0.91 0.035 28);
   --sc-danger-ink: oklch(0.45 0.15 28);
@@ -232,6 +234,7 @@
   --color-green-ink: var(--sc-green-ink);
   --color-on-green: var(--sc-on-green);
   --color-brass: var(--sc-brass);
+  --color-brass-ink: var(--sc-brass-ink);
   --color-brass-soft: var(--sc-brass-soft);
   --color-on-brass: var(--sc-on-brass);
   --color-danger: var(--sc-danger);

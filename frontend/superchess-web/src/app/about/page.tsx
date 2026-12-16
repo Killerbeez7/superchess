@@ -21,27 +21,29 @@ const NEXT = [
 export default function AboutPage() {
   return (
     <main id="main" className="mx-auto w-full max-w-3xl px-4 py-10 lg:px-10 lg:py-16">
-      <h1 className="font-display text-hero font-semibold tracking-[-0.02em]">About SuperChess</h1>
+      <div className="sc-on-scene">
+      <p className="sc-eyebrow">The game</p>
+      <h1 className="mt-3 font-display text-hero font-semibold tracking-[-0.02em]">About SuperChess</h1>
       <p className="mt-5 text-lead text-ink-muted">
         SuperChess keeps everything that makes chess deep: the same board, the same pieces, the same clock. Then it
         starts bending the rules, so games turn on the decisions you make at the board rather than the lines you
         memorised before it.
       </p>
+      </div>
 
-      <div
-        aria-hidden
-        className="mt-10 aspect-[3/1] w-full bg-raised-hover"
-        style={{
-          maskImage: "url(/art/backdrop.svg)",
-          WebkitMaskImage: "url(/art/backdrop.svg)",
-          maskSize: "cover",
-          WebkitMaskSize: "cover",
-          maskPosition: "bottom",
-          WebkitMaskPosition: "bottom",
-        }}
+      {/* eslint-disable-next-line @next/next/no-img-element -- a decorative painting with a fixed size */}
+      <img
+        src="/scenes/war-table-960.webp"
+        srcSet="/scenes/war-table-960.webp 960w, /scenes/war-table-1920.webp 1672w"
+        sizes="(min-width: 48rem) 42rem, 100vw"
+        alt=""
+        width={1672}
+        height={941}
+        loading="lazy"
+        className="sc-stone mt-10 aspect-[16/8] w-full rounded-panel object-cover"
       />
 
-      <section aria-labelledby="now-title" className="mt-12">
+      <section aria-labelledby="now-title" className="sc-stone mt-10 rounded-panel p-6 lg:p-8">
         <h2 id="now-title" className="font-display text-heading font-semibold">
           Playable today
         </h2>
@@ -55,7 +57,7 @@ export default function AboutPage() {
         </dl>
       </section>
 
-      <section aria-labelledby="next-title" className="mt-12">
+      <section aria-labelledby="next-title" className="sc-stone mt-4 rounded-panel p-6 lg:p-8">
         <h2 id="next-title" className="font-display text-heading font-semibold">
           Coming next
         </h2>
@@ -69,7 +71,7 @@ export default function AboutPage() {
         </dl>
       </section>
 
-      <div className="mt-12 flex flex-wrap gap-3 border-t border-line pt-8">
+      <div className="mt-10 flex flex-wrap gap-3">
         <ButtonLink href={ONLINE_SETUP_HREF} variant="primary">
           Play a game
         </ButtonLink>

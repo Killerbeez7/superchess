@@ -58,8 +58,8 @@ export function Clock({ timeRemainingMs, running, announce = false, label, place
     <div
       className={clsx(
         "ml-auto min-w-24 shrink-0 rounded-control px-3 py-1.5 text-center text-clock font-semibold tabular-nums transition-colors duration-200",
-        state === "idle" && "text-ink-muted",
-        state === "running" && "bg-brass text-on-brass",
+        state === "idle" && "bg-well text-ink-muted shadow-[0_0_0_1px_var(--sc-line)]",
+        state === "running" && "bg-brass text-on-brass shadow-glow-gold",
         state === "low" && "bg-warning text-on-warning",
         (state === "critical" || state === "out") && "bg-danger text-on-danger"
       )}

@@ -43,7 +43,7 @@ const ratio = (a, b) => {
 const root = block(":root");
 const themes = { dark: root, light: { ...root, ...block('[data-theme="light"]') } };
 const boards = Object.fromEntries(
-  ["walnut", "slate", "moss"].map((n) => [n, { ...root, ...block(`[data-board="${n}"]`) }])
+  ["arena", "walnut", "slate", "moss"].map((n) => [n, { ...root, ...block(`[data-board="${n}"]`) }])
 );
 
 const uiPairs = [
@@ -54,15 +54,21 @@ const uiPairs = [
   ...["canvas", "surface", "well"].map((bg) => ["ink-faint", bg, 4.5]),
   ...["canvas", "surface"].flatMap((bg) => [
     ["green-ink", bg, 4.5],
+    ["brass-ink", bg, 4.5],
     ["danger-ink", bg, 4.5],
     ["line-control", bg, 3],
     ["focus", bg, 3],
   ]),
   ["line-control", "well", 3],
+  ["ink", "brass-soft", 4.5],
+  ["brass-ink", "brass-soft", 4.5],
+  ["ink-muted", "brass-soft", 4.5],
+  ["on-brass", "brass", 4.5],
   ["green", "surface", 2],
   ["ink", "green-soft", 4.5],
   ["green-ink", "green-soft", 4.5],
   ["ink", "brass-soft", 4.5],
+  ["brass-ink", "brass-soft", 4.5],
   ["danger-ink", "danger-soft", 4.5],
   ["on-green", "green", 4.5],
   ["on-green", "green-hover", 4.5],

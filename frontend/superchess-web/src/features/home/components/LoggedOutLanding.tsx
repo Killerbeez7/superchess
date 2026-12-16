@@ -7,15 +7,12 @@ import { AuthModal } from "@/features/auth/components/AuthModal";
 import type { AuthMode } from "@/features/auth/components/AuthModal";
 import { AmbientBoard } from "@/features/home/components/AmbientBoard";
 
-const TODAY = [
-  ["Online games", "Quick match, private rooms with a link, and an open lobby."],
-  ["A bot to practise on", "Three levels, either colour, any time control."],
-  ["Your record", "Finished online games and your results, saved to your account."],
-];
-
-const NEXT = [
-  ["Battlegrounds", "Arena rules that go beyond standard chess."],
-  ["Special events", "Rules that change for a limited time."],
+const MODES: { label: string; soon?: boolean }[] = [
+  { label: "Quick match" },
+  { label: "Private rooms" },
+  { label: "Bot practice" },
+  { label: "Two players, one device" },
+  { label: "Battlegrounds", soon: true },
 ];
 
 export function LoggedOutLanding() {
@@ -28,55 +25,34 @@ export function LoggedOutLanding() {
   }, []);
 
   return (
-    <main id="main" className="mx-auto w-full max-w-6xl px-4 py-10 lg:px-10 lg:py-16">
-      <section className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16">
-        <div>
-          <h1 className="font-display text-hero font-semibold tracking-[-0.02em]">
-            Chess that starts familiar, then refuses to stay predictable.
+    <main id="main" className="mx-auto w-full max-w-6xl px-4 py-10 lg:px-10 lg:py-16 xl:grid xl:min-h-dvh xl:content-center xl:py-12">
+      <section className="grid items-center gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] xl:gap-16">
+        <div className="sc-on-scene">
+          <p className="sc-eyebrow">Online chess arena</p>
+          <h1 className="mt-4 font-display text-hero font-semibold tracking-[-0.02em] [text-wrap:balance]">
+            Every game is a battle.
           </h1>
-          <p className="mt-5 max-w-[52ch] text-lead text-ink-muted">
-            Play real people or a bot in timed games today. New rules and modes are on the way, built for players
-            who would rather think than recite opening lines.
-          </p>
+          <p className="mt-5 max-w-[40ch] text-lead text-ink-muted">Play the bot or a friend right now. No account needed.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button variant="primary" onClick={() => openAuth("register")}>
-              Create a free account
-            </Button>
+            <ButtonLink href="/play/ai" variant="primary">
+              Play now
+            </ButtonLink>
             <Button variant="secondary" onClick={() => openAuth("login")}>
-              Sign in
+              Sign in to play online
             </Button>
           </div>
+          <ul className="mt-12 flex flex-wrap gap-x-5 gap-y-2 text-small font-semibold text-ink-muted" aria-label="Modes">
+            {MODES.map((mode) => (
+              <li key={mode.label} className="flex items-center gap-2">
+                <span aria-hidden className={mode.soon ? "size-1.5 rounded-full bg-line-control" : "size-1.5 rounded-full bg-brass"} />
+                {mode.label}
+                {mode.soon ? <span className="text-ink-faint">(soon)</span> : null}
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="mx-auto w-full max-w-md lg:max-w-none">
+        <div className="w-full max-w-md xl:mx-auto xl:max-w-none">
           <AmbientBoard />
-        </div>
-      </section>
-
-      <section className="mt-20 grid gap-12 border-t border-line pt-10 md:grid-cols-2" aria-label="What you can do">
-        <div>
-          <h2 className="font-display text-title font-semibold">Playable today</h2>
-          <dl className="mt-4 grid gap-4">
-            {TODAY.map(([title, text]) => (
-              <div key={title}>
-                <dt className="font-semibold">{title}</dt>
-                <dd className="text-ink-muted">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div>
-          <h2 className="font-display text-title font-semibold">Coming next</h2>
-          <dl className="mt-4 grid gap-4">
-            {NEXT.map(([title, text]) => (
-              <div key={title}>
-                <dt className="font-semibold">{title}</dt>
-                <dd className="text-ink-muted">{text}</dd>
-              </div>
-            ))}
-          </dl>
-          <ButtonLink href="/about" variant="quiet" className="-ml-4 mt-4">
-            More about SuperChess
-          </ButtonLink>
         </div>
       </section>
 

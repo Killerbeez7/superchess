@@ -64,7 +64,7 @@ export function Toaster() {
           data-leaving={t.leaving ? "" : undefined}
           className={clsx(
             "sc-toast pointer-events-auto col-start-1 row-start-1 flex max-w-md items-center gap-3 rounded-panel py-2.5 pr-2.5 pl-5 shadow-popover",
-            t.tone === "error" ? "bg-danger-soft text-ink" : "bg-raised text-ink"
+            t.tone === "error" ? "bg-danger-soft text-ink ring-1 ring-danger/50" : "bg-raised text-ink ring-1 ring-line-gold"
           )}
         >
           <p className="py-1 font-medium">{t.message}</p>

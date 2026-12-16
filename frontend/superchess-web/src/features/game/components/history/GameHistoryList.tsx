@@ -15,7 +15,7 @@ type GameHistoryListProps = {
 };
 
 const RESULT: Record<string, { label: string; className: string }> = {
-  win: { label: "Won", className: "bg-green-soft text-green-ink" },
+  win: { label: "Won", className: "bg-brass-soft text-brass-ink" },
   loss: { label: "Lost", className: "bg-danger-soft text-danger-ink" },
   draw: { label: "Draw", className: "bg-raised text-ink-muted" },
 };

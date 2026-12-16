@@ -6,7 +6,23 @@ Live preview, private to the owner: https://claude.ai/artifact/KVb3aRzHHRF29trCj
 
 ## Direction
 
-**Your original theme, tuned.** Warm charcoal, green and walnut stay. They are matte: no glow, no gradient, no shine. The new character comes from type, spacing, structure and motion.
+**A battleground.** The app sits in the world of the original SuperChess paintings: dark stone under a gold sky, with embers in the air. Panels are stone. Gold marks what is live or chosen (your turn, the running clock, a selected option). Green marks the one thing to do next. Glow is allowed, but only on those live things, never as decoration.
+
+### Scenes
+
+A painted scene sits behind every page (`Scene.tsx`, `scene.css`), chosen by area:
+
+| Area | Scene | Treatment |
+|---|---|---|
+| Home, landing, About | Battlefield | Bright at the top, fading into stone, with slow embers |
+| Play, lobby | War table | Darkened |
+| Your games | War room | Darkened |
+| A game | Battlefield | Out of focus and shaded, so the board leads |
+
+- Text placed straight on a scene uses `.sc-on-scene`; anything longer sits on a `.sc-stone` panel.
+- The light theme has no scene.
+- Reduced motion removes the embers.
+- Scenes are built from `design/art-source` with `node scripts/build-scenes.mjs` (about 290 KB in all).
 
 Three bolder directions were drawn and shown first:
 
@@ -204,8 +220,8 @@ Every drawing comes from one script, `frontend/superchess-web/scripts/build-art.
 |---|---|---|
 | **Club pieces** (default) | `public/pieces/club/` | Slab feet and turned collars that echo Besley's letters. White has a dark outline. Black has a thin ivory rim, so it stays readable on dark squares. 12 files, 0.7 to 1.8 KB each. Checked at 24, 32, 48, 64 and 96px on all three boards |
 | **Classic pieces** | `public/pieces/classic/` | The original set, by Uray M. János, CC BY-SA. The credit is shown beside the option and must stay |
-| **Logo** | `public/brand/logo-mark.svg` | A knight whose neck draws an S. Uses the current text colour |
-| **App icons** | `src/app/icon.svg`, `apple-icon.png`, `favicon.ico` | The logo on green |
+| **Logo** | `public/brand/crest.svg` | The crest: a gold knight on a stone shield. Beside it, SUPERCHESS in spaced gold capitals (Besley) |
+| **App icons** | `src/app/icon.svg`, `apple-icon.png`, `favicon.ico` | The crest; on dark stone for Apple. Built by `scripts/build-brand.mjs` |
 | **Board textures** | `public/boards/` | Walnut grain, slate, brushed moss. Transparent overlays through `--sc-board-texture`, drawn at `background-size: 50%` |
 | **Empty states** | `public/art/` | `no-games`, `no-rooms`, `not-found`, `offline`. Work on both themes |
 | **Backdrop** | `public/art/backdrop.svg` | A board receding into the distance. Use it as a CSS mask, so it takes a theme colour |

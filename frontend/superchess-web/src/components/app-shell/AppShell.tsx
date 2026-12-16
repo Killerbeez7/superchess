@@ -1,4 +1,5 @@
 import { AppNav } from "./AppNav";
+import { Scene } from "./Scene";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -9,8 +10,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
+      <Scene />
       <AppNav />
-      <div className="min-w-0 lg:pl-[var(--sc-nav)] phone-land:pl-16">{children}</div>
+      <div className="relative z-[1] min-w-0 lg:pl-[var(--sc-nav)] phone-land:pl-16">{children}</div>
     </>
   );
 }

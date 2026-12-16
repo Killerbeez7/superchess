@@ -22,8 +22,10 @@ import { markGameMatchmakingSearch, saveGameSession } from "@/lib/storage/gameSe
 
 const tileClass = (primary: boolean) =>
   clsx(
-    "press block rounded-panel px-6 pt-5 pb-6 text-left",
-    primary ? "bg-green text-on-green hover:bg-green-hover" : "bg-surface hover:bg-raised"
+    "press block rounded-panel px-6 pt-5 pb-6 text-left transition-[background-color,box-shadow] duration-200",
+    primary
+      ? "bg-green text-on-green shadow-glow-green hover:bg-green-hover"
+      : "sc-stone hover:bg-raised hover:shadow-glow-gold"
   );
 
 function TileText({ title, text, primary = false }: { title: ReactNode; text: string; primary?: boolean }) {

@@ -5,8 +5,8 @@ import clsx from "clsx";
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-green text-on-green hover:bg-green-hover active:bg-green-press",
-  secondary: "bg-raised text-ink hover:bg-raised-hover",
+  primary: "bg-green text-on-green transition-[background-color,box-shadow] duration-200 hover:bg-green-hover hover:shadow-glow-green active:bg-green-press",
+  secondary: "bg-raised text-ink shadow-[inset_0_1px_0_oklch(0.62_0.09_80/0.16),0_0_0_1px_var(--sc-line)] hover:bg-raised-hover",
   quiet: "bg-transparent text-ink-muted hover:bg-raised hover:text-ink",
   danger: "bg-danger text-on-danger hover:brightness-110",
 };

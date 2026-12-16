@@ -41,13 +41,13 @@ export function GamePanel({ status, statusActions, moves, viewing, canReview, on
 
   return (
     <Panel>
-      <div className="order-2 shrink-0 px-4 py-4 wide:order-none wide:px-6 wide:pt-5 wide:pb-5">
+      <div className="sc-engraved relative order-2 shrink-0 px-4 py-4 wide:order-none wide:px-6 wide:pt-5 wide:pb-5">
         <div key={`${status.title}|${status.line}`} className="rise">
           <h1
             className={clsx(
               "font-display text-title font-semibold wide:text-heading",
               status.tone === "danger" && "text-danger-ink",
-              status.tone === "good" && "text-green-ink"
+              status.tone === "good" && "text-brass-ink"
             )}
           >
             {status.title}
@@ -67,7 +67,10 @@ export function GamePanel({ status, statusActions, moves, viewing, canReview, on
       <div className="order-1 shrink-0 border-b border-line wide:hidden">
         <MoveList moves={moves} viewing={viewing} onSelect={canReview ? (i) => step(i) : undefined} strip />
       </div>
-      <div className="hidden min-h-0 flex-1 flex-col border-t border-line wide:flex">
+      <div className="hidden min-h-0 flex-1 flex-col wide:flex">
+        <p className="sc-eyebrow px-6 pt-4 pb-1" aria-hidden>
+          Moves
+        </p>
         <MoveList moves={moves} viewing={viewing} onSelect={canReview ? (i) => step(i) : undefined} />
       </div>
 
@@ -106,7 +109,7 @@ export function GamePanel({ status, statusActions, moves, viewing, canReview, on
         </div>
       ) : null}
 
-      <div className="order-4 mt-auto flex shrink-0 gap-2 border-t border-line p-3 wide:order-none">{actions}</div>
+      <div className="order-4 mt-auto flex shrink-0 flex-wrap gap-2 border-t border-line p-3 wide:order-none [&>*]:basis-auto">{actions}</div>
     </Panel>
   );
 }

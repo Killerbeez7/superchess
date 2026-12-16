@@ -23,8 +23,8 @@ function Stats() {
   return (
     <dl className="grid grid-cols-4 gap-2 text-center">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-control bg-surface px-2 py-3">
-          <dt className="text-small text-ink-muted">{label}</dt>
+        <div key={label} className="sc-stone rounded-control px-2 py-3">
+          <dt className="sc-eyebrow !text-ink-muted">{label}</dt>
           <dd className="mt-0.5 font-display text-title font-semibold tabular-nums">
             {isLoading ? <span className="skeleton mx-auto block h-7 w-6" /> : (value ?? 0)}
           </dd>
@@ -39,20 +39,21 @@ export function HomeDashboard() {
   const { games, isLoading, error } = useGameHistory();
 
   return (
-    <main id="main" className="mx-auto grid w-full max-w-6xl gap-x-12 gap-y-10 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-10 lg:py-12">
+    <main id="main" className="mx-auto grid w-full max-w-6xl gap-x-12 gap-y-10 px-4 py-8 xl:grid-cols-[minmax(0,1fr)_22rem] lg:px-10 lg:py-12">
       <div className="grid content-start gap-10">
-        <section aria-labelledby="home-title">
-          <h1 id="home-title" className="font-display text-display font-semibold">
-            Ready for a game{user ? `, ${user.displayName}` : ""}?
+        <section aria-labelledby="home-title" className="pt-4 xl:pt-16">
+          <p className="sc-eyebrow sc-on-scene">The board is set</p>
+          <h1 id="home-title" className="sc-on-scene mt-3 max-w-[18ch] font-display text-display font-semibold [overflow-wrap:anywhere] 2xl:text-hero tracking-[-0.02em] [text-wrap:balance]">
+            Ready for battle{user ? `, ${user.displayName}` : ""}?
           </h1>
-          <div className="mt-6">
+          <div className="mt-8">
             <HomeActionGrid />
           </div>
         </section>
 
-        <section aria-labelledby="recent-title">
+        <section aria-labelledby="recent-title" className="sc-stone rounded-panel p-5 lg:p-6">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="recent-title" className="font-display text-title font-semibold">
+            <h2 id="recent-title" className="sc-eyebrow">
               Recent games
             </h2>
             <Link href="/games" className="font-semibold text-green-ink underline-offset-4 hover:underline">
@@ -81,11 +82,11 @@ export function HomeDashboard() {
       </div>
 
       <aside className="grid content-start gap-6" aria-label="Your record">
-        <div className="hidden lg:block">
+        <div className="hidden xl:block">
           <AmbientBoard />
         </div>
         <section aria-labelledby="stats-title">
-          <h2 id="stats-title" className="mb-3 font-display text-title font-semibold">
+          <h2 id="stats-title" className="sc-eyebrow mb-3">
             Your record
           </h2>
           <Stats />

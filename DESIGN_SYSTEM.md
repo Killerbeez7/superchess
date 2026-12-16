@@ -220,8 +220,8 @@ Every drawing comes from one script, `frontend/superchess-web/scripts/build-art.
 |---|---|---|
 | **Club pieces** (default) | `public/pieces/club/` | Slab feet and turned collars that echo Besley's letters. White has a dark outline. Black has a thin ivory rim, so it stays readable on dark squares. 12 files, 0.7 to 1.8 KB each. Checked at 24, 32, 48, 64 and 96px on all three boards |
 | **Classic pieces** | `public/pieces/classic/` | The original set, by Uray M. János, CC BY-SA. The credit is shown beside the option and must stay |
-| **Logo** | `public/brand/logo-mark.svg` | A knight whose neck draws an S. Uses the current text colour |
-| **App icons** | `src/app/icon.svg`, `apple-icon.png`, `favicon.ico` | The logo on green |
+| **Logo** | `public/brand/crest.svg` | The crest: a gold knight on a stone shield. Beside it, SUPERCHESS in spaced gold capitals (Besley) |
+| **App icons** | `src/app/icon.svg`, `apple-icon.png`, `favicon.ico` | The crest; on dark stone for Apple. Built by `scripts/build-brand.mjs` |
 | **Board textures** | `public/boards/` | Walnut grain, slate, brushed moss. Transparent overlays through `--sc-board-texture`, drawn at `background-size: 50%` |
 | **Empty states** | `public/art/` | `no-games`, `no-rooms`, `not-found`, `offline`. Work on both themes |
 | **Backdrop** | `public/art/backdrop.svg` | A board receding into the distance. Use it as a CSS mask, so it takes a theme colour |

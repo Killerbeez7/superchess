@@ -1,8 +1,7 @@
 // Draws every SuperChess illustration from one set of shapes: pieces, board
-// textures, empty states, backdrop, logo and app icons.
+// textures, empty states, and backdrop. Logo and app icons: build-brand.mjs.
 // Run from this package after changing a shape: node scripts/build-art.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { dirname } from "node:path";
 
 // 64-unit box. Half profiles: [dx from centre, y] points, mirrored so every piece is exactly symmetric.
@@ -269,14 +268,7 @@ function backdrop() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="f" x1="0" x2="0" y1="1" y2="0"><stop stop-color="#fff"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="m"><path fill="url(#f)" d="M0 0h${W}v${H}H0z"/></mask></defs><path mask="url(#m)" d="${d}"/></svg>`;
 }
 
-// ---- logo: a knight whose neck draws the S
-const LOGO =
-  "M36.500 5.500C38 7.600 38.900 9.600 39.300 11.800C47.200 14.600 51.400 20.400 51.400 27.200L42.600 28.600C41.600 24 38.400 21.600 34.200 21.600C31.400 21.600 29.400 22.600 28.900 24.400C28.300 26.800 30.200 28.400 35 30.200C45.800 34.200 51.600 37.400 51.600 46C51.600 47.800 51.300 49.400 50.700 51L52.600 51C53.600 51 54 51.500 54 52.400L54 57C54 57.900 53.500 58.400 52.600 58.400L13.400 58.400C12.500 58.400 12 57.900 12 57L12 52.400C12 51.500 12.400 51 13.400 51L35 51C39.400 51 41.400 49.600 41.400 47C41.400 44 38.400 42.600 31.600 40.200C27.400 38.700 24 37 21.900 34.600C19.600 36.300 17.200 37.300 14.800 37.300C12.600 37.300 11.200 36 10.400 34.200C9.600 32.200 10.200 30.200 11.600 28.200C14.200 24.600 16.400 22.400 17.600 19.400C19.200 15.400 22.400 12.600 26.800 11.600C29.400 8.800 32.600 6.600 36.500 5.500Z";
-const EYE_HOLE = "M24 18.6a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0Z";
-const mark = (attrs) => `<path ${attrs} fill-rule="evenodd" d="${LOGO}${EYE_HOLE}"/>`;
-const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 3 48 58" width="96" height="116">${mark('fill="currentColor"')}</svg>`;
-const tile = (radius) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512"><rect width="64" height="64" rx="${radius}" fill="#80a95c"/><svg x="8" y="5.500" width="48" height="53" viewBox="8 3 48 58">${mark('fill="#17170f"')}</svg></svg>`;
+// ---- logo and app icons: see scripts/build-brand.mjs
 
 // ---- write
 const shrink = (svg) => svg.replace(/(\.\d*?[1-9])0+(?=\D|$)/g, "$1").replace(/\.0+(?=\D|$)/g, "");
@@ -293,31 +285,4 @@ for (const kind of ["walnut", "slate", "moss"])
   write(`public/boards/${kind}.svg`, shrink(texture(kind)));
 for (const name in scenes) write(`public/art/${name}.svg`, shrink(scenes[name]));
 write("public/art/backdrop.svg", shrink(backdrop()));
-write("public/brand/logo-mark.svg", shrink(logo));
-write("src/app/icon.svg", shrink(tile(14)));
 
-// sharp ships with Next.js.
-const sharp = createRequire(import.meta.url)("sharp");
-const png = (svg, size) =>
-  sharp(Buffer.from(svg), { density: 300 })
-    .resize(size, size)
-    .png({ compressionLevel: 9 })
-    .toBuffer();
-write("src/app/apple-icon.png", await png(tile(0), 180));
-
-const sizes = [16, 32, 48];
-const images = await Promise.all(sizes.map((size) => png(tile(size === 16 ? 10 : 14), size)));
-const header = Buffer.alloc(6 + 16 * sizes.length);
-header.writeUInt16LE(1, 2);
-header.writeUInt16LE(sizes.length, 4);
-let offset = header.length;
-images.forEach((image, i) => {
-  const at = 6 + 16 * i;
-  header[at] = header[at + 1] = sizes[i];
-  header.writeUInt16LE(1, at + 4);
-  header.writeUInt16LE(32, at + 6);
-  header.writeUInt32LE(image.length, at + 8);
-  header.writeUInt32LE(offset, at + 12);
-  offset += image.length;
-});
-write("src/app/favicon.ico", Buffer.concat([header, ...images]));
